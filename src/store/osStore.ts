@@ -24,6 +24,7 @@ interface OSState {
   focusedId: AppId | null;
   cascade: number;
   openApp: (id: AppId) => void;
+  openSolo: (id: AppId) => void;
   closeApp: (id: AppId) => void;
   focusApp: (id: AppId) => void;
   minimizeApp: (id: AppId) => void;
@@ -63,6 +64,20 @@ export const useOSStore = create<OSState>((set, get) => ({
       focusedId: id,
       cascade: (state.cascade + 1) % 6,
     });
+  },
+  openSolo: (id) => {
+    const state = get();
+    const topZ = Math.max(0, ...Object.values(state.windows).map((w) => w.z));
+    const next: Record<string, WindowState> = {};
+    for (const [k, w] of Object.entries(state.windows)) {
+      next[k] = k === id ? { ...w, minimized: false, z: topZ + 1 } : w.minimized ? w : { ...w, minimized: true };
+    }
+    if (!next[id]) {
+      next[id] = { id, z: topZ + 1, minimized: false, maximized: false, openedAt: Date.now(), cascade: state.cascade };
+      set({ windows: next, focusedId: id, cascade: (state.cascade + 1) % 6 });
+      return;
+    }
+    set({ windows: next, focusedId: id });
   },
   closeApp: (id) => {
     const state = get();

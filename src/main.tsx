@@ -2,13 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Router } from 'wouter';
 import { useHashLocation } from 'wouter/use-hash-location';
+import '@fontsource-variable/space-grotesk';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/700.css';
-import '@fontsource/silkscreen/400.css';
-import '@fontsource/silkscreen/700.css';
 import './index.css';
 import BootScreen from './components/OS/BootScreen';
 import LoginScreen from './components/OS/LoginScreen';
+import RebootScreen from './components/OS/RebootScreen';
 import Desktop from './components/OS/Desktop';
 import SimpleView from './components/SimpleView';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -22,6 +22,12 @@ export default function App() {
   const [location] = useHashLocation();
   const [booted, setBooted] = useState(false);
   const [entered, setEntered] = useState(false);
+  const [rebooting, setRebooting] = useState(() => sessionStorage.getItem('portfolio-reboot') === 'true');
+  const setRebooted = () => {
+    sessionStorage.setItem('portfolio-booted', 'true');
+    setBooted(true);
+    setEntered(false);
+  };
   const theme = useSettingsStore((s) => s.theme);
   const lite = useLiteMode();
 
@@ -35,7 +41,7 @@ export default function App() {
 
   // Resolve boot/login state from sessionStorage + deep links.
   useEffect(() => {
-    if (location === '/simple') return;
+    if (rebooting || location === '/simple') return;
     const path = location.replace(/^\/|\/$/g, '');
     const sessionBoot = sessionStorage.getItem('portfolio-booted');
     const sessionEnter = sessionStorage.getItem('portfolio-entered');
@@ -55,7 +61,7 @@ export default function App() {
       setBooted(true);
       setEntered(!!sessionEnter);
     }
-  }, [location]);
+  }, [location, rebooting]);
 
   // Persist flags whenever state changes.
   useEffect(() => {
@@ -64,6 +70,18 @@ export default function App() {
   }, [booted, entered]);
 
   if (location === '/simple') return <SimpleView />;
+  if (rebooting) {
+    return (
+      <RebootScreen
+        onDone={() => {
+          sessionStorage.removeItem('portfolio-reboot');
+          sessionStorage.removeItem('portfolio-entered');
+          setRebooted();
+          setRebooting(false);
+        }}
+      />
+    );
+  }
   if (!booted) return <BootScreen setBooted={setBooted} />;
   if (!entered) return <LoginScreen setEntered={setEntered} />;
   return <Desktop location={location} />;

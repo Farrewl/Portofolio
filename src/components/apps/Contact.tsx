@@ -10,7 +10,7 @@ const Contact: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     speakJoke('submitForm', { force: true });
-    const body = `Nama: ${formData.name}\n\n${formData.message}`;
+    const body = `Name: ${formData.name}\n\n${formData.message}`;
     window.location.href = `mailto:${portfolioData.contact.email}?subject=${encodeURIComponent(
       formData.subject,
     )}&body=${encodeURIComponent(body)}`;
@@ -27,29 +27,29 @@ const Contact: React.FC = () => {
   };
 
   const inputClass =
-    'w-full rounded border border-white/10 bg-black/30 p-2 text-xs outline-none focus:border-coral';
+    'w-full rounded border border-white/10 bg-black/30 p-2 text-xs outline-none focus:border-accent';
 
   return (
     <div className="flex h-full flex-col space-y-4 overflow-y-auto p-4 font-sans text-white/90">
       <div className="flex gap-2">
         <a
           href={`mailto:${portfolioData.contact.email}`}
-          className="flex flex-1 items-center justify-center gap-2 rounded bg-coral p-3 font-pixel text-xs transition-colors hover:bg-coral/80"
+          className="flex flex-1 items-center justify-center gap-2 rounded bg-accent p-3 font-display text-xs transition-colors hover:bg-accent/80"
         >
           <Mail size={14} /> EMAIL
         </a>
         <button
           onClick={copyEmail}
-          className="flex items-center justify-center gap-2 rounded border border-white/10 bg-white/5 p-3 font-pixel text-xs transition-colors hover:bg-white/10"
+          className="flex items-center justify-center gap-2 rounded border border-white/10 bg-white/5 p-3 font-display text-xs transition-colors hover:bg-white/10"
         >
-          <Copy size={14} /> {copied ? 'TERSALIN' : 'SALIN'}
+          <Copy size={14} /> {copied ? 'COPIED' : 'COPY'}
         </button>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-3 rounded-lg border border-white/10 bg-black/20 p-4">
         <input
           type="text"
-          placeholder="Nama Anda"
+          placeholder="Your Name"
           value={formData.name}
           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
           className={inputClass}
@@ -57,14 +57,14 @@ const Contact: React.FC = () => {
         />
         <input
           type="text"
-          placeholder="Subjek Pesan"
+          placeholder="Subject"
           value={formData.subject}
           onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
           className={inputClass}
           required
         />
         <textarea
-          placeholder="Tulis pesan untuk saya..."
+          placeholder="Write a message for me..."
           value={formData.message}
           onChange={(e) => setFormData({ ...formData, message: e.target.value })}
           className={`${inputClass} h-24 resize-none`}
@@ -72,23 +72,23 @@ const Contact: React.FC = () => {
         />
         <button
           type="submit"
-          className="flex w-full items-center justify-center gap-2 rounded border border-white/10 bg-white/5 p-2 font-pixel text-xs transition-colors hover:bg-coral hover:text-white"
+          className="flex w-full items-center justify-center gap-2 rounded border border-white/10 bg-white/5 p-2 font-display text-xs transition-colors hover:bg-accent hover:text-white"
         >
-          <Send size={12} /> KIRIM EMAIL
+          <Send size={12} /> SEND EMAIL
         </button>
       </form>
 
       <div className="flex justify-center gap-5 border-t border-white/10 py-3">
-        <a href={`https://wa.me/${portfolioData.contact.whatsapp}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="text-white/60 hover:text-coral">
+        <a href={`https://wa.me/${portfolioData.contact.whatsapp}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="text-white/60 hover:text-accent">
           <MessageCircle size={18} />
         </a>
-        <a href={portfolioData.contact.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="text-white/60 hover:text-coral">
+        <a href={portfolioData.contact.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="text-white/60 hover:text-accent">
           <Github size={18} />
         </a>
-        <a href={portfolioData.contact.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="text-white/60 hover:text-coral">
+        <a href={portfolioData.contact.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="text-white/60 hover:text-accent">
           <Linkedin size={18} />
         </a>
-        <a href={portfolioData.contact.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="text-white/60 hover:text-coral">
+        <a href={portfolioData.contact.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="text-white/60 hover:text-accent">
           <Instagram size={18} />
         </a>
       </div>

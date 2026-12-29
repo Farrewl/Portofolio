@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useOSStore, AppId } from '../../store/osStore';
 import { useSettingsStore } from '../../store/settingsStore';
@@ -8,23 +8,19 @@ import MenuBar from './MenuBar';
 import Dock from './Dock';
 import WindowFrame from './WindowFrame';
 import Wallpaper from './Wallpaper';
+import HeroCard from './HeroCard';
+import DesktopShortcuts from './DesktopShortcuts';
 import Mascot from '../mascot/Mascot';
 
 const Desktop: React.FC<{ location: string }> = ({ location }) => {
   const [, navigate] = useLocation();
   const focusedId = useOSStore((s) => s.focusedId);
   const windows = useOSStore((s) => s.windows);
-  const openApp = useOSStore((s) => s.openApp);
   const settings = useSettingsStore();
+  const [heroDismissed, setHeroDismissed] = useState(false);
 
-  // Always open About when the desktop has no windows (fresh entry / reload).
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const state = useOSStore.getState();
-      if (Object.keys(state.windows).length === 0) state.openApp('about');
-    }, 450);
-    return () => clearTimeout(timer);
-  }, []);
+  const path = location.replace(/^\/|\/$/g, '');
+  const activeApp = APP_IDS.find((id) => id === path) ?? null;
 
   // Greeting + return-tab joke
   useEffect(() => {
@@ -36,22 +32,21 @@ const Desktop: React.FC<{ location: string }> = ({ location }) => {
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
 
-  // Route → open/focus app
+  // Route → open app exclusively (previous window auto-minimizes to the dock).
   useEffect(() => {
-    const path = location.replace(/^\/|\/$/g, '');
-    const app = APP_IDS.find((id) => id === path);
+    const next = location.replace(/^\/|\/$/g, '');
+    const app = APP_IDS.find((id) => id === next);
     if (!app) return;
     const existed = !!useOSStore.getState().windows[app];
-    openApp(app);
+    useOSStore.getState().openSolo(app);
     if (!existed) speakOpen(app);
-  }, [location, openApp]);
+  }, [location]);
 
   // Route points at a closed window → back to desktop root.
   useEffect(() => {
-    const path = location.replace(/^\/|\/$/g, '');
     if (!path) return;
     if (!useOSStore.getState().windows[path]) navigate('/');
-  }, [focusedId, location, windows, navigate]);
+  }, [focusedId, location, windows, navigate, path]);
 
   // Global Esc closes the focused window (outside inputs).
   useEffect(() => {
@@ -110,6 +105,8 @@ const Desktop: React.FC<{ location: string }> = ({ location }) => {
     <div className="fixed inset-0 overflow-hidden">
       <Wallpaper id={settings.wallpaper} />
       <MenuBar />
+      <DesktopShortcuts onOpen={(id) => navigate(`/${id}`)} activeId={focusedId} />
+      {!path && !heroDismissed && <HeroCard onClose={() => setHeroDismissed(true)} />}
       <WindowManager />
       <Dock />
       {settings.showMascot && <Mascot />}

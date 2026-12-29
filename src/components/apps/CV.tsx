@@ -1,7 +1,27 @@
 import React, { useState } from 'react';
 import { portfolioData } from '../../data/portfolio';
+import { cvData, CvEntry } from '../../data/cv';
 import { speakJoke } from '../../lib/humor';
 import { Download, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
+
+const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <h2 className="mb-1.5 mt-3 text-[11px] font-bold uppercase tracking-wide text-[#1c1c1e]">{children}</h2>
+);
+
+const Entry: React.FC<{ entry: CvEntry }> = ({ entry }) => (
+  <div className="mb-2 last:mb-0">
+    <div className="flex items-baseline justify-between gap-3">
+      <span className="font-bold">{entry.org}</span>
+      <span className="whitespace-nowrap text-[10px] text-[#44444a]">{entry.date}</span>
+    </div>
+    {entry.role && <div className="text-[11px] italic text-[#33333a]">{entry.role}</div>}
+    <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-[11px] leading-[1.45] text-[#2b2b31]">
+      {entry.bullets.map((b, i) => (
+        <li key={i}>{b}</li>
+      ))}
+    </ul>
+  </div>
+);
 
 const CV: React.FC = () => {
   const [zoom, setZoom] = useState(100);
@@ -13,7 +33,7 @@ const CV: React.FC = () => {
 
   return (
     <div className="flex h-full flex-col bg-black/30 font-sans text-white">
-      <div className="flex items-center justify-between border-b border-white/10 p-2 font-pixel text-[10px]">
+      <div className="flex items-center justify-between border-b border-white/10 p-2 font-display text-[10px]">
         <div className="flex items-center gap-1">
           <button onClick={() => setZoom((z) => Math.min(150, z + 10))} className="rounded p-1 hover:bg-white/10" title="Zoom In" aria-label="Zoom in">
             <ZoomIn size={14} />
@@ -28,56 +48,59 @@ const CV: React.FC = () => {
         </div>
         <button
           onClick={handleDownload}
-          className="flex items-center gap-1 rounded bg-coral px-3 py-1 font-pixel text-[9px] text-white hover:bg-coral/80"
+          className="flex items-center gap-1 rounded bg-accent px-3 py-1 font-display text-[9px] text-black hover:bg-accent/80"
         >
-          <Download size={12} /> SIMPAN PDF
+          <Download size={12} /> SAVE PDF
         </button>
       </div>
 
-      <div className="flex flex-1 justify-center overflow-auto p-4">
+      <div className="flex flex-1 justify-start overflow-auto p-4 sm:justify-center">
         <div
-          className="h-fit max-w-none rounded bg-[#faf9f7] p-6 font-mono text-xs text-[#1c1c1e] shadow-2xl"
-          style={{ width: Math.round(640 * (zoom / 100)) }}
+          className="h-fit max-w-none rounded bg-white p-8 text-xs text-[#1c1c1e] shadow-2xl"
+          style={{ width: Math.round(720 * (zoom / 100)), fontFamily: 'Arial, Helvetica, sans-serif' }}
         >
-          <div className="mb-4 border-b-2 border-[#1c1c1e] pb-3">
-            <h1 className="text-xl font-bold uppercase tracking-tight">{portfolioData.name}</h1>
-            <p className="mt-1 text-[11px] text-[#55555c]">{portfolioData.role.id}</p>
-            <p className="mt-1 text-[10px] text-[#6b6b73]">
-              {portfolioData.contact.email} · {portfolioData.contact.whatsapp} · South Tangerang, ID
-            </p>
+          <header className="mb-3 text-center">
+            <h1 className="text-[17px] font-bold uppercase tracking-[0.02em]">{cvData.name}</h1>
+            <p className="mt-0.5 text-[11px] text-[#2b2b31]">{cvData.contact.join(' • ')}</p>
+            <p className="text-[11px] text-[#2b2b31]">{cvData.links.join(' • ')}</p>
+          </header>
+
+          <SectionTitle>Summary</SectionTitle>
+          <p className="text-[11px] leading-[1.45] text-[#2b2b31]">{cvData.summary}</p>
+
+          <SectionTitle>Education</SectionTitle>
+          {cvData.education.map((e) => (
+            <Entry key={e.org} entry={e} />
+          ))}
+
+          <SectionTitle>Work Experience</SectionTitle>
+          {cvData.work.map((e) => (
+            <Entry key={e.org} entry={e} />
+          ))}
+
+          <SectionTitle>Organisational Experience</SectionTitle>
+          {cvData.organisation.map((e) => (
+            <Entry key={e.org} entry={e} />
+          ))}
+
+          <SectionTitle>Awards</SectionTitle>
+          <div className="space-y-0.5">
+            {cvData.awards.map((a) => (
+              <div key={a.title} className="flex items-baseline justify-between gap-3 text-[11px] text-[#2b2b31]">
+                <span>{a.title}</span>
+                <span className="whitespace-nowrap text-[10px] text-[#44444a]">{a.date}</span>
+              </div>
+            ))}
           </div>
 
-          <div className="space-y-4">
-            <section>
-              <h2 className="mb-2 border-b border-[#d9d9de] pb-1 text-[11px] font-bold uppercase tracking-wider text-[#c05348]">
-                PENDIDIKAN & PENGALAMAN
-              </h2>
-              <div className="space-y-3">
-                {portfolioData.timeline.map((item, i) => (
-                  <div key={i} className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="font-bold">{item.title.id}</div>
-                      <div className="text-[11px] text-[#55555c]">{item.org.id}</div>
-                      {item.desc && <div className="mt-0.5 text-[10px] text-[#6b6b73]">{item.desc.id}</div>}
-                    </div>
-                    <span className="whitespace-nowrap text-[10px] font-bold text-[#8a8a92]">{item.date.id}</span>
-                  </div>
-                ))}
+          <SectionTitle>Webinars Attended</SectionTitle>
+          <div className="space-y-0.5">
+            {cvData.webinars.map((w) => (
+              <div key={w.title} className="flex items-baseline justify-between gap-3 text-[11px] text-[#2b2b31]">
+                <span>{w.title}</span>
+                <span className="whitespace-nowrap text-[10px] text-[#44444a]">{w.date}</span>
               </div>
-            </section>
-
-            <section>
-              <h2 className="mb-2 border-b border-[#d9d9de] pb-1 text-[11px] font-bold uppercase tracking-wider text-[#c05348]">
-                KETERAMPILAN & TEKNOLOGI
-              </h2>
-              <div className="flex flex-wrap gap-1 text-[10px]">
-                {portfolioData.skills.tech.map((s) => (
-                  <span key={s} className="rounded bg-[#ececef] px-2 py-0.5 font-semibold">
-                    {s}
-                  </span>
-                ))}
-              </div>
-            </section>
+            ))}
           </div>
         </div>
       </div>

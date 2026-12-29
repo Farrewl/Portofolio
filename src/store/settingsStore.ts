@@ -23,7 +23,7 @@ export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
       wallpaper: 'city-night',
-      theme: 'dark',
+      theme: 'light',
       sound: false,
       showMascot: true,
       performance: 'auto',

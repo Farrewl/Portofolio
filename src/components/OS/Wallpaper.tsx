@@ -28,56 +28,56 @@ interface Palette {
 
 const PALETTES: Record<WallpaperId, Palette> = {
   'city-night': {
-    skyTop: '#0A0B10',
-    skyBottom: '#1A1E2B',
-    star: '#C9CBD4',
-    moon: '#FD796C',
-    cityFar: '#1F2230',
-    cityNear: '#14161F',
-    windowLit: '#FD796C',
-    dither: '#262A36',
-    accent: '#FD796C',
+    skyTop: '#141A2B',
+    skyBottom: '#434E78',
+    star: '#F7E396',
+    moon: '#F7E396',
+    cityFar: '#2B3352',
+    cityNear: '#1C2237',
+    windowLit: '#E97F4A',
+    dither: '#607B8F',
+    accent: '#E97F4A',
   },
   sunset: {
-    skyTop: '#141018',
-    skyBottom: '#7A3B3A',
-    star: '#FFFFFF',
-    moon: '#F3B08A',
-    cityFar: '#2A1E28',
-    cityNear: '#1A1119',
-    windowLit: '#FD796C',
-    dither: '#3A2A30',
-    accent: '#CA6155',
+    skyTop: '#232A47',
+    skyBottom: '#576A8F',
+    star: '#FFF8DE',
+    moon: '#B7BDF7',
+    cityFar: '#2E3757',
+    cityNear: '#1E2438',
+    windowLit: '#FF7444',
+    dither: '#3B4568',
+    accent: '#FF7444',
   },
   matrix: {
-    skyTop: '#060B08',
-    skyBottom: '#0E1A12',
-    star: '#5FA974',
-    moon: '#5FA974',
-    cityFar: '#12241A',
-    cityNear: '#0B1710',
-    windowLit: '#5FA974',
-    dither: '#1B3A28',
-    accent: '#5FA974',
+    skyTop: '#0F1420',
+    skyBottom: '#243447',
+    star: '#607B8F',
+    moon: '#607B8F',
+    cityFar: '#1B2739',
+    cityNear: '#121A28',
+    windowLit: '#B7BDF7',
+    dither: '#2B3A4E',
+    accent: '#607B8F',
   },
   aurora: {
-    skyTop: '#070A12',
-    skyBottom: '#141E33',
-    star: '#C9CBD4',
-    moon: '#8AA0C8',
-    cityFar: '#182338',
-    cityNear: '#101827',
-    windowLit: '#8AA0C8',
-    dither: '#243354',
-    accent: '#8AA0C8',
+    skyTop: '#101627',
+    skyBottom: '#2B3352',
+    star: '#B7BDF7',
+    moon: '#B7BDF7',
+    cityFar: '#232B47',
+    cityNear: '#171D30',
+    windowLit: '#B7BDF7',
+    dither: '#2F3A5C',
+    accent: '#B7BDF7',
   },
 };
 
 export const WALLPAPER_PREVIEW: Record<WallpaperId, string> = {
-  'city-night': 'linear-gradient(180deg,#0A0B10 0%,#1A1E2B 70%,#14161F 100%)',
-  sunset: 'linear-gradient(180deg,#141018 0%,#7A3B3A 75%,#1A1119 100%)',
-  matrix: 'linear-gradient(180deg,#060B08 0%,#0E1A12 70%,#0B1710 100%)',
-  aurora: 'linear-gradient(180deg,#070A12 0%,#141E33 70%,#101827 100%)',
+  'city-night': 'linear-gradient(180deg,#141A2B 0%,#434E78 70%,#1C2237 100%)',
+  sunset: 'linear-gradient(180deg,#232A47 0%,#576A8F 75%,#1E2438 100%)',
+  matrix: 'linear-gradient(180deg,#0F1420 0%,#243447 70%,#121A28 100%)',
+  aurora: 'linear-gradient(180deg,#101627 0%,#2B3352 70%,#171D30 100%)',
 };
 
 const Wallpaper: React.FC<{ id: WallpaperId }> = ({ id }) => {
@@ -86,18 +86,32 @@ const Wallpaper: React.FC<{ id: WallpaperId }> = ({ id }) => {
 
   const stars = useMemo(() => {
     const rand = mulberry32(id.length * 7919 + 17);
-    const arr: { x: number; y: number; s: number }[] = [];
+    const arr: { x: number; y: number; s: number; o: number }[] = [];
     const n = lite ? 24 : id === 'city-night' ? 90 : id === 'aurora' ? 110 : 60;
     for (let i = 0; i < n; i++) {
+      const r = rand();
       arr.push({
         x: Math.floor(rand() * 320),
         y: Math.floor(rand() * 110),
-        s: rand() > 0.85 ? 2 : 1,
+        s: r > 0.93 ? 3 : r > 0.72 ? 2 : 1,
+        o: 0.25 + rand() * 0.7,
       });
     }
     return arr;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, lite]);
+
+  // Thin pixel cloud bands.
+  const clouds = useMemo(
+    () => [
+      { x: 24, y: 50, w: 74 },
+      { x: 44, y: 54, w: 46 },
+      { x: 186, y: 92, w: 92 },
+      { x: 212, y: 96, w: 58 },
+      { x: 96, y: 118, w: 64 },
+    ],
+    [],
+  );
 
   const buildings = useMemo(() => {
     const rand = mulberry32(id.length * 1009 + 5);
@@ -168,14 +182,31 @@ const Wallpaper: React.FC<{ id: WallpaperId }> = ({ id }) => {
       <rect width="320" height="180" fill={`url(#sky-${id})`} />
 
       {/* stars */}
-      {stars.map((s, i) => (
-        <rect key={i} x={s.x} y={s.y} width={s.s} height={s.s} fill={p.star} opacity={0.8} />
+      {stars.map((st, i) => (
+        <rect key={i} x={st.x} y={st.y} width={st.s} height={st.s} fill={p.star} opacity={st.o} />
       ))}
 
-      {/* moon / sun */}
-      <rect x={252} y={26} width={26} height={26} fill={p.moon} opacity={0.9} />
-      {id === 'city-night' && <rect x={246} y={22} width={4} height={4} fill={p.skyTop} />}
-      {id === 'city-night' && <rect x={260} y={14} width={3} height={3} fill={p.skyTop} />}
+      {/* thin pixel clouds */}
+      {clouds.map((c, i) => (
+        <g key={`c${i}`}>
+          <rect x={c.x} y={c.y} width={c.w} height={2} fill={p.star} opacity={0.07} />
+          <rect x={c.x + 8} y={c.y + 2} width={c.w - 20} height={2} fill={p.star} opacity={0.05} />
+        </g>
+      ))}
+
+      {/* pixel moon with soft glow and subtle craters */}
+      <g>
+        <circle cx={262} cy={38} r={26} fill={p.moon} opacity={0.05} />
+        <circle cx={262} cy={38} r={19} fill={p.moon} opacity={0.07} />
+        <rect x={258} y={26} width={8} height={2} fill={p.moon} />
+        <rect x={256} y={28} width={12} height={2} fill={p.moon} />
+        <rect x={254} y={30} width={16} height={16} fill={p.moon} />
+        <rect x={256} y={46} width={12} height={2} fill={p.moon} />
+        <rect x={258} y={48} width={8} height={2} fill={p.moon} />
+        <rect x={258} y={31} width={3} height={3} fill="#000" opacity={0.12} />
+        <rect x={265} y={36} width={4} height={3} fill="#000" opacity={0.12} />
+        <rect x={260} y={42} width={2} height={2} fill="#000" opacity={0.1} />
+      </g>
 
       {/* aurora bands */}
       {id === 'aurora' && (

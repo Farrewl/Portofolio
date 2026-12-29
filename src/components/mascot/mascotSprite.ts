@@ -2,9 +2,9 @@
 // Built once at module load into a single PNG data URL (no runtime re-render).
 
 const C = {
-  coral: '#FD796C',
-  coralDark: '#CA6155',
-  peach: '#FEBA8B',
+  accent: '#4EC9C0',
+  accentDark: '#2F8E88',
+  soft: '#A5E8E1',
   ink: '#2E2F31',
   outline: '#1E1F21',
   gray: '#444547',
@@ -19,27 +19,36 @@ const D = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: nu
 };
 
 const drawHead = (ctx: CanvasRenderingContext2D) => {
-  // antennas
-  D(ctx, 8, 3, 1, 5, C.outline);
-  D(ctx, 7, 1, 3, 3, C.outline);
-  D(ctx, 7, 2, 1, 1, C.gray);
-  D(ctx, 23, 3, 1, 5, C.outline);
-  D(ctx, 22, 1, 3, 3, C.outline);
-  D(ctx, 22, 2, 1, 1, C.gray);
+  // single antenna with light tip
+  D(ctx, 15, 4, 2, 2, C.outline);
+  D(ctx, 14, 1, 4, 3, C.outline);
+  D(ctx, 15, 2, 2, 1, C.soft);
 
-  // head shell
-  D(ctx, 5, 6, 22, 2, C.outline);
-  D(ctx, 6, 8, 20, 12, C.outline);
+  // side vents (replaces ear blocks)
+  D(ctx, 2, 11, 2, 6, C.outline);
+  D(ctx, 3, 12, 1, 4, C.gray);
+  D(ctx, 28, 11, 2, 6, C.outline);
+  D(ctx, 28, 12, 1, 4, C.gray);
+
+  // head shell (stepped pixel corners)
+  D(ctx, 8, 5, 16, 1, C.outline);
+  D(ctx, 6, 6, 20, 2, C.outline);
+  D(ctx, 5, 8, 22, 12, C.outline);
   D(ctx, 6, 20, 20, 2, C.outline);
-  D(ctx, 8, 7, 16, 1, C.coral);
-  D(ctx, 6, 8, 20, 12, C.coral);
-  D(ctx, 8, 20, 16, 1, C.coral);
+  D(ctx, 8, 22, 16, 1, C.outline);
 
-  // peach highlights
-  D(ctx, 8, 9, 4, 2, C.peach);
-  D(ctx, 7, 11, 2, 5, C.peach);
-  D(ctx, 8, 12, 1, 3, C.coralDark);
-  D(ctx, 22, 18, 2, 2, C.coralDark);
+  // shell fill
+  D(ctx, 9, 6, 14, 1, C.accent);
+  D(ctx, 7, 7, 18, 1, C.accent);
+  D(ctx, 6, 8, 20, 12, C.accent);
+  D(ctx, 7, 20, 18, 1, C.accent);
+  D(ctx, 9, 21, 14, 1, C.accent);
+
+  // highlights
+  D(ctx, 8, 8, 5, 2, C.soft);
+  D(ctx, 7, 10, 2, 5, C.soft);
+  D(ctx, 8, 11, 1, 3, C.accentDark);
+  D(ctx, 23, 18, 2, 2, C.accentDark);
 
   // visor
   D(ctx, 8, 10, 16, 8, C.ink);
@@ -50,13 +59,20 @@ const drawHead = (ctx: CanvasRenderingContext2D) => {
 };
 
 const drawBody = (ctx: CanvasRenderingContext2D, legL: number, legR: number) => {
+  // legs
   D(ctx, 8, legL, 4, 5, C.ink);
   D(ctx, 20, legR, 4, 5, C.ink);
-  D(ctx, 9, 18, 14, 7, C.coral);
-  D(ctx, 10, 19, 12, 3, C.white);
-  D(ctx, 9, 22, 14, 2, C.coral);
-  D(ctx, 3, 18, 2, 6, C.ink);
-  D(ctx, 27, 18, 2, 6, C.ink);
+  // arms
+  D(ctx, 3, 19, 2, 6, C.ink);
+  D(ctx, 27, 19, 2, 6, C.ink);
+  // torso with chest readout
+  D(ctx, 9, 18, 14, 7, C.accent);
+  D(ctx, 10, 19, 12, 4, C.ink);
+  D(ctx, 12, 20, 2, 1, C.soft);
+  D(ctx, 15, 20, 4, 1, C.soft);
+  D(ctx, 12, 21, 5, 1, C.gray);
+  D(ctx, 9, 23, 14, 2, C.accent);
+  D(ctx, 14, 23, 4, 2, C.accentDark);
 };
 
 const FRAMES: FrameFn[] = [
@@ -84,8 +100,8 @@ const FRAMES: FrameFn[] = [
   (ctx) => {
     drawHead(ctx);
     drawBody(ctx, 25, 25);
-    D(ctx, 3, 8, 2, 8, C.ink); // raised arm
-    D(ctx, 2, 7, 4, 2, C.coral);
+    D(ctx, 3, 9, 2, 7, C.ink); // raised arm
+    D(ctx, 2, 8, 4, 2, C.accent);
   },
   // 5 dizzy
   (ctx) => {

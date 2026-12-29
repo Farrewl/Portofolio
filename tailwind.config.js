@@ -4,21 +4,19 @@ export default {
   theme: {
     extend: {
       colors: {
-        coral: '#FD796C',
-        'coral-dark': '#CA6155',
-        peach: '#FEBA8B',
-        ink: '#2E2F31',
-        outline: '#1E1F21',
-        gray: '#444547',
-        // Theme-driven: white = foreground, black = background (swapped in light mode).
+        // Theme-driven (see CSS vars in src/index.css).
+        accent: 'rgb(var(--c-accent) / <alpha-value>)',
+        'accent-dark': 'rgb(var(--c-accent-dark) / <alpha-value>)',
+        'accent-soft': 'rgb(var(--c-accent-soft) / <alpha-value>)',
+        // white = foreground/ink, black = background/surface (theme-swapped).
         white: 'rgb(var(--c-white) / <alpha-value>)',
         black: 'rgb(var(--c-black) / <alpha-value>)',
-        paper: '#F5F5F7',
+        paper: 'rgb(var(--c-black) / <alpha-value>)',
       },
       fontFamily: {
-        pixel: ['Silkscreen', 'Courier New', 'monospace'],
-        mono: ['JetBrains Mono', 'Courier New', 'monospace'],
-        sans: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+        display: ['"Space Grotesk Variable"', 'Space Grotesk', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['"Space Grotesk Variable"', 'Space Grotesk', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
       },
     },
   },

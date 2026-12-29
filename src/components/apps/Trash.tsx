@@ -4,10 +4,10 @@ import { Trash2, FileText } from 'lucide-react';
 
 const FILES = [
   'bug_final_final_v2.js',
-  'tugas_minggu_lalu.docx',
+  'last_week_assignment.docx',
   'screenshot_error_2024.png',
-  'rencana_tidur_awal.txt',
-  'kopi_ke_7.jpg',
+  'sleep_early_plan.txt',
+  'coffee_no_7.jpg',
 ];
 
 const Trash: React.FC = () => {
@@ -26,22 +26,22 @@ const Trash: React.FC = () => {
   const remove = (file: string) => {
     setFiles((f) => f.filter((x) => x !== file));
     speakJoke('trashAction', { cooldown: 2000 });
-    showToast(`"${file}" dihapus.`);
+    showToast(`"${file}" deleted.`);
   };
 
   const empty = () => {
     if (files.length === 0) return;
     setFiles([]);
     speakJoke('trashAction', { force: true });
-    showToast('Trash dikosongkan. Lega?');
+    showToast('Trash emptied. Relieved?');
   };
 
   return (
     <div className="h-full flex flex-col text-white/90 font-sans relative">
-      <div className="p-3 bg-black/20 border-b border-white/10 flex items-center justify-between font-pixel text-[10px]">
-        <span className="text-coral">TRASH — {files.length} ITEM</span>
+      <div className="p-3 bg-black/20 border-b border-white/10 flex items-center justify-between font-display text-[10px]">
+        <span className="text-accent">TRASH — {files.length} ITEM</span>
         <button onClick={empty} className="px-2 py-1 bg-white/10 hover:bg-white/20 rounded flex items-center gap-1">
-          <Trash2 size={12} /> KOSONGKAN
+          <Trash2 size={12} /> EMPTY
         </button>
       </div>
 
@@ -49,7 +49,7 @@ const Trash: React.FC = () => {
         {files.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-white/30 gap-2">
             <Trash2 size={40} />
-            <p className="font-pixel text-xs">Kosong. Seperti janji-janji.</p>
+            <p className="font-display text-xs">Empty. Like promises.</p>
           </div>
         ) : (
           files.map((file) => (
@@ -61,8 +61,8 @@ const Trash: React.FC = () => {
               <div className="flex gap-1">
                 <button
                   onClick={() => remove(file)}
-                  className="p-1 hover:bg-coral/30 rounded opacity-60 group-hover:opacity-100"
-                  aria-label={`Hapus ${file}`}
+                  className="p-1 hover:bg-accent/30 rounded opacity-60 group-hover:opacity-100"
+                  aria-label={`Delete ${file}`}
                 >
                   <Trash2 size={12} />
                 </button>
@@ -73,7 +73,7 @@ const Trash: React.FC = () => {
       </div>
 
       {toast && (
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1.5 bg-black/80 border border-coral/40 rounded font-pixel text-[10px] text-coral">
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1.5 bg-black/80 border border-accent/40 rounded font-display text-[10px] text-accent">
           {toast}
         </div>
       )}

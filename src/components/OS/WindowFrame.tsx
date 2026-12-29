@@ -26,14 +26,13 @@ const WindowFrame = ({ id }: { id: AppId }) => {
   if (!inited.current) {
     inited.current = true;
     const step = win.cascade ?? 0;
+    const w = Math.min(meta.size.w, Math.max(320, window.innerWidth - 140));
+    const h = Math.min(meta.size.h, Math.max(280, window.innerHeight - 190));
     pos.current = {
-      x: 64 + step * 28,
-      y: 60 + step * 24,
+      x: Math.min(64 + step * 28, Math.max(12, window.innerWidth - w - 12)),
+      y: Math.min(60 + step * 24, Math.max(40, window.innerHeight - h - 112)),
     };
-    size.current = {
-      w: Math.min(meta.size.w, Math.max(320, window.innerWidth - 140)),
-      h: Math.min(meta.size.h, Math.max(280, window.innerHeight - 130)),
-    };
+    size.current = { w, h };
   }
 
   const handleClose = () => closeApp(id);
@@ -112,7 +111,7 @@ const WindowFrame = ({ id }: { id: AppId }) => {
           top: isMobile ? 36 : 40,
           left: isMobile ? 4 : 8,
           right: isMobile ? 4 : 8,
-          bottom: isMobile ? 84 : 92,
+          bottom: isMobile ? 96 : 104,
           width: 'auto',
           height: 'auto',
           zIndex: win.z,
@@ -144,31 +143,31 @@ const WindowFrame = ({ id }: { id: AppId }) => {
         onDoubleClick={() => !isMobile && handleToggleMaximize()}
         className="flex h-9 select-none items-center gap-2 px-3 touch-none"
         style={{
-          background: focused ? 'rgba(253,121,108,0.1)' : 'transparent',
+          background: focused ? 'rgba(78,201,192,0.1)' : 'transparent',
           borderBottom: '1px solid var(--glass-border)',
         }}
       >
         <div className="flex items-center gap-1.5" onPointerDown={(e) => e.stopPropagation()}>
           <button
             onClick={handleClose}
-            className="h-2.5 w-2.5 rounded-full bg-[#FF5F57] hover:brightness-110"
+            className="h-2.5 w-2.5 rounded-full bg-[#c05c5c] hover:brightness-125"
             aria-label={`Close ${meta.title}`}
             title="Close"
           />
           <button
             onClick={handleMinimize}
-            className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E] hover:brightness-110"
+            className="h-2.5 w-2.5 rounded-full bg-white/25 hover:bg-white/45"
             aria-label={`Minimize ${meta.title}`}
             title="Minimize"
           />
           <button
             onClick={handleToggleMaximize}
-            className="h-2.5 w-2.5 rounded-full bg-[#28C840] hover:brightness-110"
+            className="h-2.5 w-2.5 rounded-full bg-accent/80 hover:bg-accent"
             aria-label={`Maximize ${meta.title}`}
             title="Maximize"
           />
         </div>
-        <div className="flex-1 truncate text-center font-pixel text-[10px] tracking-wide text-white/70">
+        <div className="flex-1 truncate text-center font-display text-[11px] font-medium tracking-wide text-white/75">
           {meta.title}
         </div>
         <div className="w-10" aria-hidden />
@@ -176,7 +175,7 @@ const WindowFrame = ({ id }: { id: AppId }) => {
 
       <div className="relative flex-1 overflow-hidden" style={{ height: 'calc(100% - 36px)' }}>
         <div className="absolute inset-0 overflow-y-auto">
-          <Suspense fallback={<div className="p-4 font-pixel text-xs text-white/40">LOADING...</div>}>
+          <Suspense fallback={<div className="p-4 font-display text-xs text-white/40">LOADING...</div>}>
             <AppComponent />
           </Suspense>
         </div>

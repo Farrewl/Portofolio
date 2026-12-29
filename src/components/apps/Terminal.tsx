@@ -5,7 +5,7 @@ import { useLocation } from 'wouter';
 const HELP = 'about · projects · cv · skills · contact · whoami · clear · coffee · konami';
 
 const Terminal: React.FC = () => {
-  const [lines, setLines] = useState<string[]>(['Welcome to IbnuOS v1.0.0', 'Type "help" to get started.']);
+  const [lines, setLines] = useState<string[]>(['portfolio terminal — type "help"']);
   const [input, setInput] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
   const [history, setHistory] = useState<string[]>([]);
@@ -59,21 +59,21 @@ const Terminal: React.FC = () => {
   return (
     <div
       ref={scrollRef}
-      className="h-full overflow-y-auto bg-[#0b0b0d] p-3 font-mono text-[11px] text-[#d8d8de]"
+      className="h-full overflow-y-auto bg-[#151a28] p-3 font-mono text-[11px] text-[#efe8cf]"
       onClick={(e) => {
         if (e.target === e.currentTarget) (e.currentTarget.querySelector('input') as HTMLInputElement | null)?.focus();
       }}
     >
       {lines.map((l, i) => (
-        <div key={i} className={l.startsWith('$ ') ? 'text-coral' : undefined}>
+        <div key={i} className={l.startsWith('$ ') ? 'text-accent' : undefined}>
           {l}
         </div>
       ))}
       <div className="flex gap-1">
-        <span className="text-coral">$</span>
+        <span className="text-accent">$</span>
         <input
           autoFocus
-          className="flex-1 bg-transparent text-[#d8d8de] outline-none"
+          className="flex-1 bg-transparent text-[#efe8cf] outline-none"
           value={input}
           aria-label="Terminal command"
           onChange={(e) => setInput(e.target.value)}

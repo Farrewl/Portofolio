@@ -1,18 +1,27 @@
+export type ProjectStatus = 'LIVE' | 'PROTOTYPE' | 'WIP';
+export type ProjectKind = 'TEAM' | 'SOLO';
+export type ProjectCategory = 'live' | 'fullstack' | 'systems' | 'wip';
+
 export interface Project {
-    id: string;
+    id: string; // slug for public/images/projects/<id>.webp|png
     title: string;
-    desc: { id: string; en: string };
+    desc: string;
+    status: ProjectStatus;
+    kind: ProjectKind;
+    cats: ProjectCategory[];
     tech: string[];
-    demoUrl: string;
+    features: string[];
+    note?: string;
+    liveUrl?: string;
     repoUrl: string;
-    badge: { id: string; en: string };
-    previewType: 'radar' | 'convert' | 'market';
-    previewVideo?: string;
+    // Put the demo video / 3D media URL in mediaUrl (keep mediaSlot=true while it is empty)
+    mediaUrl?: string;
+    mediaSlot?: boolean;
 }
 
 export interface TimelineItem {
     date: { id: string; en: string };
-    category: 'pendidikan' | 'pekerjaan' | 'organisasi' | 'kepanitiaan' | 'penghargaan';
+    category: 'education' | 'work' | 'organization' | 'committee' | 'award';
     title: { id: string; en: string };
     org: { id: string; en: string };
     desc?: { id: string; en: string };
@@ -20,6 +29,7 @@ export interface TimelineItem {
 
 export interface PortfolioData {
     name: string;
+    headline: string;
     role: { id: string; en: string };
     bio: { id1: string; id2: string; en1: string; en2: string };
     funFacts: string[];
@@ -44,28 +54,29 @@ export interface PortfolioData {
 
 export const portfolioData: PortfolioData = {
     name: "Ibnu Farrel Athaillah Firdaus",
+    headline: "Informatics Student · Full-Stack, Security & Robotics",
     role: {
-        id: "Mahasiswa Informatika · Universitas Diponegoro",
+        id: "Informatics Student · Diponegoro University",
         en: "Informatics Student · Diponegoro University"
     },
     bio: {
-        id1: "Mahasiswa Program Studi Informatika, Universitas Diponegoro, dengan minat besar pada <strong>cyber security</strong> dan <strong>machine learning</strong>. Memiliki dasar keterampilan pemrograman web serta aktif dalam riset robotik bersama tim kapal ASV kampus.",
-        id2: "Terbiasa belajar mandiri lewat proyek-proyek kecil untuk memperluas wawasan teknologi, sekaligus aktif berorganisasi dan berkompetisi — mulai dari lapangan taekwondo hingga kompetisi sains informatika.",
-        en1: "An Informatics student at Universitas Diponegoro with a strong interest in <strong>cyber security</strong> and <strong>machine learning</strong>. I have foundational web development skills and stay active in robotics research with the campus ASV boat team.",
-        en2: "I regularly teach myself through small independent projects to broaden my technical knowledge, while staying active in organizations and competitions — from the taekwondo mat to informatics science competitions."
+        id1: "Informatics student at Universitas Diponegoro focused on <strong>software engineering</strong>, <strong>application security</strong>, <strong>machine learning</strong>, and <strong>robotics systems</strong>. Actively builds deployed multi-role web applications (React, TypeScript, Next.js, Supabase, Express/Prisma) while developing autonomous boat systems with the Aterkia ASV research team.",
+        id2: "Outside of code, I compete and stay active in organizations — from informatics science to taekwondo.",
+        en1: "Informatics student at Universitas Diponegoro focused on <strong>software engineering</strong>, <strong>application security</strong>, <strong>machine learning</strong>, and <strong>robotics systems</strong>. Actively builds deployed multi-role web applications (React, TypeScript, Next.js, Supabase, Express/Prisma) while developing autonomous boat systems with the Aterkia ASV research team.",
+        en2: "Outside of code, I compete and stay active in organizations — from informatics science to taekwondo."
     },
     funFacts: [
-        "Latihan taekwondo sejak SMP — sempat jadi pelatih kyorugi.",
-        "Ikut riset robot kapal ASV Aterkia di Undip Robotics Development Center.",
-        "Suka ngoprek web kecil-kecilan sambil ngopi.",
-        "Bikin Convertly karena males buka aplikasi konversi yang penuh iklan.",
-        "Kalau lagi bingung, buka terminal dulu. Katanya sih helps."
+        "Doing taekwondo since junior high — once coached kyorugi athletes.",
+        "Part of the Aterkia ASV boat robot research at Undip Robotics Development Center.",
+        "Enjoys tinkering with small web projects over coffee.",
+        "Built Convertly because ad-heavy file converters are annoying.",
+        "When stuck, open the terminal first. It supposedly helps."
     ],
     stats: [
-        { value: "3.88", label: { id: "IP Kumulatif", en: "Cumulative GPA" }, sub: { id: "dari skala 4.00", en: "out of 4.00 scale" } },
-        { value: "5", label: { id: "Pengalaman Aktif", en: "Active Experience" }, sub: { id: "kerja & organisasi", en: "work & organizations" } },
-        { value: "2", label: { id: "Penghargaan", en: "Awards" }, sub: { id: "bidang informatika", en: "in informatics" } },
-        { value: "3", label: { id: "Proyek Web", en: "Web Projects" }, sub: { id: "dipublikasikan", en: "published" } }
+        { value: "3.88", label: { id: "Cumulative GPA", en: "Cumulative GPA" }, sub: { id: "out of 4.00 scale", en: "out of 4.00 scale" } },
+        { value: "5", label: { id: "Active Experience", en: "Active Experience" }, sub: { id: "work & organizations", en: "work & organizations" } },
+        { value: "2", label: { id: "Awards", en: "Awards" }, sub: { id: "in informatics", en: "in informatics" } },
+        { value: "5", label: { id: "Live Projects", en: "Live Projects" }, sub: { id: "deployed", en: "deployed" } }
     ],
     skills: {
         tech: ["HTML", "CSS", "JavaScript", "Python", "C/C++", "React", "Node.js"],
@@ -73,7 +84,7 @@ export const portfolioData: PortfolioData = {
             { id: "Cyber Security", en: "Cyber Security" },
             { id: "Machine Learning", en: "Machine Learning" },
             { id: "Software Development", en: "Software Development" },
-            { id: "Robotika", en: "Robotics" }
+            { id: "Robotics", en: "Robotics" }
         ]
     },
     skillLevels: [
@@ -82,130 +93,239 @@ export const portfolioData: PortfolioData = {
         { name: "Python", level: 80, field: 'ml' },
         { name: "C / C++", level: 72, field: 'embedded' },
         { name: "Cyber Security", level: 70, field: 'sec' },
-        { name: "Robotika / Embedded", level: 75, field: 'embedded' },
+        { name: "Robotics / Embedded", level: 75, field: 'embedded' },
     ],
     projects: [
         {
-            id: "web-asv",
-            title: "Aterkia ASV Web",
-            desc: {
-                id: "Platform computer vision robot kapal tim Aterkia ASV Undip untuk memantau status kapal secara real-time.",
-                en: "A computer vision platform for the Aterkia ASV team boat robot, used to monitor vessel status in real time."
-            },
-            tech: ["HTML", "CSS", "JavaScript", "Python"],
-            demoUrl: "https://farrewl.github.io/Web_ASV/",
-            repoUrl: "https://github.com/Farrewl/Web_ASV",
-            badge: { id: "Tim — Divisi Elektrik", en: "Team — Electrical Division" },
-            previewType: "radar"
+            id: "aterkia",
+            title: "Aterkia Web",
+            desc: "Official website for the Aterkia ASV boat robot team (Undip): 3D GLB robot viewer, lazy-loaded Leaflet map, Supabase Auth + Storage, and Cloudflare Turnstile anti-bot protection through an Edge Function.",
+            status: "LIVE",
+            kind: "TEAM",
+            cats: ["live", "systems", "fullstack"],
+            tech: ["React 18", "Vite", "Tailwind CSS", "Supabase", "Model Viewer 3D", "Leaflet"],
+            features: [
+                "3D robot viewer (GLB) and lazy-loaded Leaflet map",
+                "Supabase Auth + Storage with Cloudflare Turnstile anti-bot protection via Edge Function",
+                "Pure Tailwind rebuild: removed TeamPage.css (10,788 lines)"
+            ],
+            liveUrl: "https://aterkia.vercel.app/",
+            repoUrl: "https://github.com/Farrewl/Aterkia"
         },
         {
-            id: "convertly",
-            title: "Convertly",
-            desc: {
-                id: "Platform untuk mengonversi dokumen ke berbagai format dengan cepat lewat antarmuka yang sederhana.",
-                en: "A platform for quickly converting documents between formats through a simple interface."
-            },
-            tech: ["HTML", "CSS", "JavaScript"],
-            demoUrl: "https://farrewl.github.io/Convertly/",
-            repoUrl: "https://github.com/Farrewl/Convertly",
-            badge: { id: "Proyek Individu", en: "Individual Project" },
-            previewType: "convert",
-            previewVideo: "/assets/convertly-preview.webm"
+            id: "sebungkus",
+            title: "Sebungkus",
+            desc: "Serverless PWA for booking community free meal portions. Local GPS, Realtime stock sync, HMAC-signed QR coupons that open offline, and strict RLS with stock mutations only through SECURITY DEFINER RPC.",
+            status: "LIVE",
+            kind: "SOLO",
+            cats: ["live", "fullstack"],
+            tech: ["React", "Vite", "Supabase", "PLpgSQL", "PWA"],
+            features: [
+                "Serverless PWA with Realtime stock sync",
+                "Local GPS to find the nearest free meal portion",
+                "HMAC-signed QR coupons, openable offline",
+                "Strict RLS; stock mutations only through SECURITY DEFINER RPC"
+            ],
+            liveUrl: "https://sebungkus.vercel.app/",
+            repoUrl: "https://github.com/Farrewl/Sebungkus"
+        },
+        {
+            id: "ngesport",
+            title: "NgeSport",
+            desc: "SaaS platform for e-sports tournaments and MSME sponsor partnerships. Multi-stage standings engine (Monte Carlo/enumeration qualification odds), automatic schedule & bracket generator, append-only score audit log, and 57 automated tests.",
+            status: "LIVE",
+            kind: "TEAM",
+            cats: ["live", "fullstack"],
+            tech: ["TypeScript", "Next.js", "Prisma"],
+            features: [
+                "Multi-stage standings engine with Monte Carlo/enumeration qualification odds",
+                "Automatic schedule and bracket generator",
+                "Append-only score audit log (MatchResultLog)",
+                "57 automated tests"
+            ],
+            liveUrl: "https://lombaesport.vercel.app/",
+            repoUrl: "https://github.com/Farrewl/NgeSport"
         },
         {
             id: "seapedia",
             title: "Seapedia",
-            desc: {
-                id: "Platform marketplace multi-peran — menghubungkan Buyer, Seller, dan Driver dalam satu ekosistem. Dikerjakan secara individu sebagai syarat seleksi COMPFEST 18 Software Engineering Academy.",
-                en: "A multi-role marketplace platform — connecting Buyer, Seller, and Driver within one ecosystem. Built individually as an admission requirement for COMPFEST 18 Software Engineering Academy."
-            },
-            tech: ["React", "CSS", "JavaScript", "HTML", "Node.js"],
-            demoUrl: "https://compfest-soft-eng.vercel.app/",
-            repoUrl: "https://github.com/Farrewl/Compfest-SoftEng",
-            badge: { id: "Individu — Seleksi Academy", en: "Individual — Academy Selection" },
-            previewType: "market",
-            previewVideo: "/assets/seapedia-preview.webm"
+            desc: "Multi-role marketplace with 4 roles (Buyer, Seller, Driver, Admin): JWT httpOnly cookie auth + bcrypt, Zod validation, Helmet, tiered rate limiting, XSS sanitisation, RBAC + ownership checks, and OpenAPI/Swagger at /api/docs.",
+            status: "LIVE",
+            kind: "SOLO",
+            cats: ["live", "fullstack"],
+            tech: ["React 19", "Tailwind v4", "Express", "Prisma", "PostgreSQL"],
+            features: [
+                "4 roles: Buyer, Seller, Driver, Admin",
+                "JWT httpOnly cookie auth + bcrypt, Zod validation, Helmet",
+                "Tiered rate limiting, XSS sanitisation, RBAC + ownership checks",
+                "OpenAPI/Swagger docs at /api/docs"
+            ],
+            liveUrl: "https://compfest-soft-eng.vercel.app/",
+            repoUrl: "https://github.com/Farrewl/Compfest-SoftEng"
+        },
+        {
+            id: "tasguard",
+            title: "TasGuard",
+            desc: "One-way real-time bag guard: guard phone inside the bag → AI laptop → monitor phone. Access Code auth with hmac.compare_digest and IP brute-force protection.",
+            status: "PROTOTYPE",
+            kind: "TEAM",
+            cats: ["systems"],
+            tech: ["Python", "FastAPI", "Random Forest", "WebSocket", "Cloudflare Tunnel"],
+            features: [
+                "One-way flow: guard phone (inside bag) → AI laptop → monitor phone",
+                "Access Code auth using hmac.compare_digest",
+                "IP brute-force protection: 5 failures = 60s block",
+                "Localhost-only dashboard"
+            ],
+            mediaSlot: true,
+            repoUrl: "https://github.com/Farrewl/TasGuard"
+        },
+        {
+            id: "amanin",
+            title: "Amanin (Cyber Detective Hub)",
+            desc: "1930s noir-newspaper themed phishing URL detector using 22 URL features, with an Android APK build guide via Capacitor.js.",
+            status: "PROTOTYPE",
+            kind: "SOLO",
+            cats: ["fullstack", "systems"],
+            tech: ["FastAPI", "Random Forest", "React", "Framer Motion", "Capacitor.js"],
+            features: [
+                "Phishing URL classification with 22 URL features",
+                "1930s noir-newspaper themed interface",
+                "Android APK build guide via Capacitor.js"
+            ],
+            note: "Honest note: the current model is trained on a synthetic heuristic dataset (~4,400 URLs) and WHOIS lookup is disabled by default.",
+            liveUrl: "",
+            repoUrl: "https://github.com/Farrewl/Amanin"
+        },
+        {
+            id: "fotoin",
+            title: "Fotoin",
+            desc: "P2P multiplayer online photobooth (max 4 people, desktop-only 1920x1080): WebSocket signalling, live video via WebRTC, synchronised 4-shot countdown, and JPG strip generated 100% in the browser.",
+            status: "PROTOTYPE",
+            kind: "SOLO",
+            cats: ["fullstack", "wip"],
+            tech: ["Svelte 5", "Bun", "ElysiaJS", "WebRTC", "WebSocket"],
+            features: [
+                "P2P multiplayer, max 4 people (desktop-only 1920x1080)",
+                "WebSocket signalling + live video via WebRTC",
+                "Synchronised 4-shot countdown",
+                "100% in-browser JPG strip generation"
+            ],
+            liveUrl: "",
+            repoUrl: "https://github.com/Farrewl/Fotoin"
+        },
+        {
+            id: "kicaw",
+            title: "KiCaw (PrePulse Dashboard)",
+            desc: "Zero-build, offline-ready dashboard prototype (local Schibsted Grotesk font) separating #demo, #ibu, and #bidan views with logistic regression, CUSUM charts, and risk parameter monitoring.",
+            status: "PROTOTYPE",
+            kind: "TEAM",
+            cats: ["systems", "wip"],
+            tech: ["HTML", "CSS", "Vanilla JS"],
+            features: [
+                "Zero-build and offline-ready with local Schibsted Grotesk font",
+                "Separate views: #demo, #ibu, #bidan",
+                "Logistic regression, CUSUM charts, risk parameter monitoring"
+            ],
+            mediaSlot: true,
+            repoUrl: "https://github.com/Farrewl/KiCaw"
+        },
+        {
+            id: "convertly",
+            title: "Convertly",
+            desc: "Web-based file conversion & compression utility with no framework (still in early development).",
+            status: "WIP",
+            kind: "SOLO",
+            cats: ["wip"],
+            tech: ["HTML", "CSS", "JavaScript"],
+            features: [
+                "Convert and compress files right in the browser",
+                "No framework — pure HTML, CSS, JavaScript",
+                "Still in early development"
+            ],
+            liveUrl: "https://farrewl.github.io/Convertly/",
+            repoUrl: "https://github.com/Farrewl/Convertly"
         }
     ],
     timeline: [
         {
             date: { id: "Jun 2022 – Jun 2025", en: "Jun 2022 – Jun 2025" },
-            category: "pendidikan",
+            category: "education",
             title: { id: "SMAS Al-Mubarak", en: "SMAS Al-Mubarak" },
-            org: { id: "Tangerang Selatan · Jurusan IPA", en: "South Tangerang · Science Major" }
+            org: { id: "South Tangerang · Science Major", en: "South Tangerang · Science Major" }
         },
         {
             date: { id: "2024", en: "2024" },
-            category: "penghargaan",
-            title: { id: "Medali Perunggu Informatika", en: "Bronze Medal in Informatics" },
-            org: { id: "Kejuaraan Sains Nasional", en: "National Science Championship" }
+            category: "award",
+            title: { id: "Bronze Medal in Informatics", en: "Bronze Medal in Informatics" },
+            org: { id: "National Science Championship", en: "National Science Championship" }
         },
         {
-            date: { id: "Jul 2024 – Sekarang", en: "Jul 2024 – Present" },
-            category: "pekerjaan",
-            title: { id: "Pelatih Atlet Kyorugi", en: "Kyorugi Athlete Coach" },
-            org: { id: "Java Eagle Taekwondo Academy · Tangerang Selatan", en: "Java Eagle Taekwondo Academy · South Tangerang" },
+            date: { id: "Jul 2024 – Present", en: "Jul 2024 – Present" },
+            category: "work",
+            title: { id: "Kyorugi Athlete Coach", en: "Kyorugi Athlete Coach" },
+            org: { id: "Java Eagle Taekwondo Academy · South Tangerang", en: "Java Eagle Taekwondo Academy · South Tangerang" },
             desc: {
-                id: "Menyusun program latihan terstruktur dan membimbing atlet meningkatkan teknik, strategi, serta mental bertanding.",
+                id: "Designed structured training programs and coached athletes to improve technique, strategy, and competitive mindset.",
                 en: "Designed structured training programs and coached athletes to improve technique, strategy, and competitive mindset."
             }
         },
         {
-            date: { id: "Okt 2024", en: "Oct 2024" },
-            category: "kepanitiaan",
-            title: { id: "Anggota Seksi Peralatan", en: "Equipment Section Member" },
+            date: { id: "Oct 2024", en: "Oct 2024" },
+            category: "committee",
+            title: { id: "Equipment Section Member", en: "Equipment Section Member" },
             org: { id: "Albin Leadership Training — OSISMPK Albin", en: "Albin Leadership Training — OSISMPK Albin" },
             desc: {
-                id: "Mengoordinasikan kesiapan logistik dan kelayakan peralatan sebelum serta selama acara berlangsung.",
+                id: "Coordinated logistics readiness and equipment condition before and during the event.",
                 en: "Coordinated logistics readiness and equipment condition before and during the event."
             }
         },
         {
             date: { id: "2025", en: "2025" },
-            category: "penghargaan",
-            title: { id: "Medali Perak Informatika", en: "Silver Medal in Informatics" },
+            category: "award",
+            title: { id: "Silver Medal in Informatics", en: "Silver Medal in Informatics" },
             org: { id: "Prestasi Maju Indonesia", en: "Prestasi Maju Indonesia" }
         },
         {
-            date: { id: "Feb 2025 – Sekarang", en: "Feb 2025 – Present" },
-            category: "organisasi",
-            title: { id: "Anggota Elektrik — Program ASV Aterkia", en: "Electrical Member — Aterkia ASV Program" },
+            date: { id: "Feb 2025 – Present", en: "Feb 2025 – Present" },
+            category: "organization",
+            title: { id: "Electrical Member — Aterkia ASV Program", en: "Electrical Member — Aterkia ASV Program" },
             org: { id: "Undip Robotics Development Center · Semarang", en: "Undip Robotics Development Center · Semarang" },
             desc: {
-                id: "Mengintegrasikan hardware dan program robot kapal, serta riset lintas divisi untuk optimalisasi performa ASV.",
+                id: "Integrated hardware and software for the boat robot, and conducted cross-division research to optimize ASV performance.",
                 en: "Integrated hardware and software for the boat robot, and conducted cross-division research to optimize ASV performance."
             }
         },
         {
-            date: { id: "Feb 2025 – Sekarang", en: "Feb 2025 – Present" },
-            category: "organisasi",
-            title: { id: "Anggota Divisi Ekokeu", en: "Finance & Economy Division Member" },
+            date: { id: "Feb 2025 – Present", en: "Feb 2025 – Present" },
+            category: "organization",
+            title: { id: "Finance & Economy Division Member", en: "Finance & Economy Division Member" },
             org: { id: "UKM Taekwondo Undip · Semarang", en: "UKM Taekwondo Undip · Semarang" },
             desc: {
-                id: "Mengatur arus dana UKM dan menghubungi sponsor untuk kebutuhan latihan maupun kompetisi.",
+                id: "Managed the club's cash flow and liaised with sponsors for training and competition needs.",
                 en: "Managed the club's cash flow and liaised with sponsors for training and competition needs."
             }
         },
         {
-            date: { id: "Agu 2025 – Agu 2029*", en: "Aug 2025 – Aug 2029*" },
-            category: "pendidikan",
+            date: { id: "Aug 2025 – Aug 2029*", en: "Aug 2025 – Aug 2029*" },
+            category: "education",
             title: { id: "Universitas Diponegoro", en: "Universitas Diponegoro" },
-            org: { id: "Sarjana Informatika · IPK 3.88/4.00", en: "Bachelor of Informatics · GPA 3.88/4.00" },
-            desc: { id: "*Estimasi kelulusan.", en: "*Expected graduation." }
+            org: { id: "Bachelor of Informatics · GPA 3.88/4.00", en: "Bachelor of Informatics · GPA 3.88/4.00" },
+            desc: { id: "*Expected graduation.", en: "*Expected graduation." }
         },
         {
-            date: { id: "Des 2025 – Mar 2026", en: "Dec 2025 – Mar 2026" },
-            category: "kepanitiaan",
-            title: { id: "Anggota Divisi Keamanan", en: "Security Division Member" },
-            org: { id: "Keluarga Mahasiswa Banten — Roadshow KMB · Tangerang Selatan", en: "Keluarga Mahasiswa Banten — KMB Roadshow · South Tangerang" },
+            date: { id: "Dec 2025 – Mar 2026", en: "Dec 2025 – Mar 2026" },
+            category: "committee",
+            title: { id: "Security Division Member", en: "Security Division Member" },
+            org: { id: "Keluarga Mahasiswa Banten — KMB Roadshow · South Tangerang", en: "Keluarga Mahasiswa Banten — KMB Roadshow · South Tangerang" },
             desc: {
-                id: "Mengoordinasikan panitia lapangan agar sesuai rundown serta mencatat kehadiran dan evaluasi kegiatan.",
+                id: "Coordinated on-site committee members to keep to the run-of-show, and logged attendance and event evaluations.",
                 en: "Coordinated on-site committee members to keep to the run-of-show, and logged attendance and event evaluations."
             }
         }
     ],
     webinars: [
-        { id: "Kegiatan LKMM-PD Informatika Undip · 2025", en: "LKMM-PD Informatics Undip Program · 2025" },
+        { id: "LKMM-PD Informatics Undip Program · 2025", en: "LKMM-PD Informatics Undip Program · 2025" },
         { id: "GORe FSM Undip · 2025", en: "GORe FSM Undip · 2025" }
     ],
     contact: {
