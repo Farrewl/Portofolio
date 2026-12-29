@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import type { WallpaperId } from '../../store/settingsStore';
+import { useLiteMode } from '../../lib/useLiteMode';
 
 // Deterministic pseudo-random (mulberry32) so wallpaper is stable across renders.
 const mulberry32 = (seed: number) => {
@@ -27,58 +28,66 @@ interface Palette {
 
 const PALETTES: Record<WallpaperId, Palette> = {
   'city-night': {
-    skyTop: '#0B0C14',
-    skyBottom: '#1B1F33',
-    star: '#FEBA8B',
+    skyTop: '#0A0B10',
+    skyBottom: '#1A1E2B',
+    star: '#C9CBD4',
     moon: '#FD796C',
-    cityFar: '#232637',
-    cityNear: '#161824',
+    cityFar: '#1F2230',
+    cityNear: '#14161F',
     windowLit: '#FD796C',
-    dither: '#444547',
+    dither: '#262A36',
     accent: '#FD796C',
   },
   sunset: {
-    skyTop: '#2E1A3C',
-    skyBottom: '#FD796C',
+    skyTop: '#141018',
+    skyBottom: '#7A3B3A',
     star: '#FFFFFF',
-    moon: '#FEBA8B',
-    cityFar: '#3A2440',
-    cityNear: '#241628',
-    windowLit: '#FEBA8B',
-    dither: '#CA6155',
+    moon: '#F3B08A',
+    cityFar: '#2A1E28',
+    cityNear: '#1A1119',
+    windowLit: '#FD796C',
+    dither: '#3A2A30',
     accent: '#CA6155',
   },
   matrix: {
-    skyTop: '#030906',
-    skyBottom: '#0A1F12',
-    star: '#7BD88F',
-    moon: '#7BD88F',
-    cityFar: '#0D2417',
-    cityNear: '#08150D',
-    windowLit: '#7BD88F',
-    dither: '#1E4D2E',
-    accent: '#7BD88F',
+    skyTop: '#060B08',
+    skyBottom: '#0E1A12',
+    star: '#5FA974',
+    moon: '#5FA974',
+    cityFar: '#12241A',
+    cityNear: '#0B1710',
+    windowLit: '#5FA974',
+    dither: '#1B3A28',
+    accent: '#5FA974',
   },
   aurora: {
-    skyTop: '#070C1B',
-    skyBottom: '#12223E',
-    star: '#FEBA8B',
-    moon: '#7AA2F7',
-    cityFar: '#16233C',
-    cityNear: '#0E1726',
-    windowLit: '#7AA2F7',
-    dither: '#3A4E78',
-    accent: '#7AA2F7',
+    skyTop: '#070A12',
+    skyBottom: '#141E33',
+    star: '#C9CBD4',
+    moon: '#8AA0C8',
+    cityFar: '#182338',
+    cityNear: '#101827',
+    windowLit: '#8AA0C8',
+    dither: '#243354',
+    accent: '#8AA0C8',
   },
+};
+
+export const WALLPAPER_PREVIEW: Record<WallpaperId, string> = {
+  'city-night': 'linear-gradient(180deg,#0A0B10 0%,#1A1E2B 70%,#14161F 100%)',
+  sunset: 'linear-gradient(180deg,#141018 0%,#7A3B3A 75%,#1A1119 100%)',
+  matrix: 'linear-gradient(180deg,#060B08 0%,#0E1A12 70%,#0B1710 100%)',
+  aurora: 'linear-gradient(180deg,#070A12 0%,#141E33 70%,#101827 100%)',
 };
 
 const Wallpaper: React.FC<{ id: WallpaperId }> = ({ id }) => {
   const p = PALETTES[id];
-  const rand = useMemo(() => mulberry32(id.length * 7919 + 17), [id]);
+  const lite = useLiteMode();
 
   const stars = useMemo(() => {
+    const rand = mulberry32(id.length * 7919 + 17);
     const arr: { x: number; y: number; s: number }[] = [];
-    const n = id === 'city-night' ? 90 : id === 'aurora' ? 110 : 60;
+    const n = lite ? 24 : id === 'city-night' ? 90 : id === 'aurora' ? 110 : 60;
     for (let i = 0; i < n; i++) {
       arr.push({
         x: Math.floor(rand() * 320),
@@ -88,9 +97,10 @@ const Wallpaper: React.FC<{ id: WallpaperId }> = ({ id }) => {
     }
     return arr;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, lite]);
 
   const buildings = useMemo(() => {
+    const rand = mulberry32(id.length * 1009 + 5);
     const far: { x: number; w: number; h: number }[] = [];
     const near: { x: number; w: number; h: number }[] = [];
     let x = 0;
@@ -112,6 +122,7 @@ const Wallpaper: React.FC<{ id: WallpaperId }> = ({ id }) => {
   }, [id]);
 
   const windows = useMemo(() => {
+    const rand = mulberry32(id.length * 313 + 91);
     const arr: { x: number; y: number }[] = [];
     for (const b of buildings.near) {
       const cols = Math.floor(b.w / 5);
@@ -208,9 +219,10 @@ const Wallpaper: React.FC<{ id: WallpaperId }> = ({ id }) => {
       ))}
 
       {/* dither transition */}
-      {dithers.map((d, i) => (
-        <rect key={`d${i}`} x={d.x} y={d.y} width={1} height={1} fill={p.dither} opacity={0.28} />
-      ))}
+      {!lite &&
+        dithers.map((d, i) => (
+          <rect key={`d${i}`} x={d.x} y={d.y} width={1} height={1} fill={p.dither} opacity={0.28} />
+        ))}
 
       {/* ground */}
       <rect y={170} width={320} height={10} fill={p.cityNear} />

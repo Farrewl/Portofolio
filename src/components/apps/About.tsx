@@ -38,7 +38,7 @@ const About: React.FC = () => {
           <div className="space-y-4">
             <div className="flex items-center gap-4 border-b border-white/10 pb-4">
               <img
-                src="assets/profile.jpg"
+                src="/assets/profile.jpg"
                 alt={portfolioData.name}
                 className="w-16 h-16 rounded-lg object-cover border border-coral/50"
               />

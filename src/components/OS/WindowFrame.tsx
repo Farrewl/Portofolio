@@ -1,10 +1,7 @@
-import React, { useRef, useState, Suspense } from 'react';
+import React, { useRef, Suspense } from 'react';
 import { APPS } from '../../os/apps';
 import { AppId, useOSStore } from '../../store/osStore';
-import { speakJoke } from '../../lib/humor';
 import { useMediaQuery } from '../../lib/useMediaQuery';
-import { m } from 'framer-motion';
-import { Minus, Square, X } from 'lucide-react';
 
 const WindowFrame = ({ id }: { id: AppId }) => {
   const meta = APPS[id];
@@ -17,38 +14,39 @@ const WindowFrame = ({ id }: { id: AppId }) => {
   const isMobile = useMediaQuery('(max-width: 767px)');
 
   const outerRef = useRef<HTMLDivElement>(null);
-  const pos = useRef({ x: 60, y: 60 });
+  const pos = useRef({ x: 0, y: 0 });
   const size = useRef({ ...meta.size });
-  const dragRef = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
   const savedRect = useRef<{ x: number; y: number; w: number; h: number } | null>(null);
-
-  const [closing, setClosing] = useState(false);
-  const [minimizing, setMinimizing] = useState(false);
-  const [anim, setAnim] = useState({ opacity: 1, scale: 1 });
+  const dragRef = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
+  const inited = useRef(false);
 
   if (!win) return null;
 
-  const handleClose = () => {
-    if (closing || win.minimized) return;
-    setClosing(true);
-    setAnim({ opacity: 0, scale: 0.94 });
-    setTimeout(() => closeApp(id), 150);
-  };
+  // Cascade new windows so they don't stack on top of each other.
+  if (!inited.current) {
+    inited.current = true;
+    const step = win.cascade ?? 0;
+    pos.current = {
+      x: 64 + step * 28,
+      y: 60 + step * 24,
+    };
+    size.current = {
+      w: Math.min(meta.size.w, Math.max(320, window.innerWidth - 140)),
+      h: Math.min(meta.size.h, Math.max(280, window.innerHeight - 130)),
+    };
+  }
 
-  const handleMinimize = () => {
-    if (win.minimized) return;
-    setMinimizing(true);
-    setAnim({ opacity: 0, scale: 0.36 });
-    setTimeout(() => minimizeApp(id), 170);
-  };
+  const handleClose = () => closeApp(id);
+  const handleMinimize = () => minimizeApp(id);
 
   const handleToggleMaximize = () => {
-    const next = !win.maximized;
-    if (next && !win.maximized && !savedRect.current) {
+    if (!win.maximized) {
       savedRect.current = { ...pos.current, ...size.current };
+    } else if (savedRect.current) {
+      pos.current = { x: savedRect.current.x, y: savedRect.current.y };
+      size.current = { w: savedRect.current.w, h: savedRect.current.h };
     }
     toggleMaximize(id);
-    setAnim(next ? { opacity: 1, scale: 1 } : { opacity: 1, scale: 1 });
   };
 
   const onTitlePointerDown = (e: React.PointerEvent) => {
@@ -56,23 +54,21 @@ const WindowFrame = ({ id }: { id: AppId }) => {
     if (win.maximized || isMobile) return;
     if (window.matchMedia('(pointer: coarse)').matches) return;
     e.preventDefault();
-    e.stopPropagation();
     focusApp(id);
     const el = outerRef.current;
     if (!el) return;
     dragRef.current = { sx: e.clientX, sy: e.clientY, ox: pos.current.x, oy: pos.current.y };
-    el.style.willChange = 'transform';
     const move = (ev: PointerEvent) => {
       const d = dragRef.current;
       if (!d) return;
       const nx = Math.min(Math.max(0, ev.clientX - d.sx + d.ox), window.innerWidth - 120);
       const ny = Math.min(Math.max(0, ev.clientY - d.sy + d.oy), window.innerHeight - 120);
       pos.current = { x: nx, y: ny };
-      el.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
+      el.style.left = `${nx}px`;
+      el.style.top = `${ny}px`;
     };
     const up = () => {
       dragRef.current = null;
-      el.style.willChange = 'auto';
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
     };
@@ -80,7 +76,7 @@ const WindowFrame = ({ id }: { id: AppId }) => {
     window.addEventListener('pointerup', up);
   };
 
-  const startResize = (edges: string) => (e: React.PointerEvent) => {
+  const startResize = (edges: 'e' | 's' | 'se') => (e: React.PointerEvent) => {
     if (e.button !== 0) return;
     if (win.maximized || isMobile) return;
     e.preventDefault();
@@ -95,17 +91,8 @@ const WindowFrame = ({ id }: { id: AppId }) => {
     const move = (ev: PointerEvent) => {
       let w = startW;
       let h = startH;
-      if (edges.includes('e')) w = Math.max(420, startW + ev.clientX - startX);
-      if (edges.includes('s')) h = Math.max(320, startH + ev.clientY - startY);
-      if (edges.includes('w')) {
-        const nw = Math.max(420, startW - (startX - ev.clientX));
-        w = nw;
-        el.style.transform = `translate3d(${pos.current.x + startW - nw}px, ${pos.current.y}px, 0)`;
-      }
-      if (edges.includes('n')) {
-        h = Math.max(320, startH - (startY - ev.clientY));
-        el.style.transform = `translate3d(${pos.current.x}px, ${pos.current.y + startH - h}px, 0)`;
-      }
+      if (edges.includes('e')) w = Math.max(360, startW + ev.clientX - startX);
+      if (edges.includes('s')) h = Math.max(260, startH + ev.clientY - startY);
       size.current = { w, h };
       el.style.width = `${w}px`;
       el.style.height = `${h}px`;
@@ -122,10 +109,10 @@ const WindowFrame = ({ id }: { id: AppId }) => {
     win.maximized || isMobile
       ? {
           position: 'fixed',
-          top: isMobile ? 36 : 36,
+          top: isMobile ? 36 : 40,
           left: isMobile ? 4 : 8,
           right: isMobile ? 4 : 8,
-          bottom: isMobile ? 88 : 96,
+          bottom: isMobile ? 84 : 92,
           width: 'auto',
           height: 'auto',
           zIndex: win.z,
@@ -141,81 +128,79 @@ const WindowFrame = ({ id }: { id: AppId }) => {
 
   const AppComponent = meta.component;
 
-  if (win.minimized) return null;
-
   return (
     <div
       ref={outerRef}
-      className={`window-shell pointer-events-auto ${focused ? 'is-focused' : ''} rounded-xl overflow-hidden`}
+      className={`window-shell pointer-events-auto ${focused ? 'is-focused' : ''}`}
       style={style}
       role="dialog"
       aria-label={meta.title}
-      aria-modal="false"
       data-window-id={id}
       data-focused={focused}
+      onPointerDown={() => focusApp(id)}
     >
-      <m.div
-        className="absolute inset-0 flex flex-col"
-        initial={{ opacity: 0, scale: 0.94 }}
-        animate={anim}
-        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-        style={{ borderRadius: 12, overflow: 'hidden' }}
+      <div
+        onPointerDown={onTitlePointerDown}
+        onDoubleClick={() => !isMobile && handleToggleMaximize()}
+        className="flex h-9 select-none items-center gap-2 px-3 touch-none"
+        style={{
+          background: focused ? 'rgba(253,121,108,0.1)' : 'transparent',
+          borderBottom: '1px solid var(--glass-border)',
+        }}
       >
-        <div
-          onPointerDown={onTitlePointerDown}
-          className="h-9 flex items-center justify-between px-3 select-none touch-none"
-          style={{ background: focused ? 'rgba(253,121,108,0.12)' : 'rgba(255,255,255,0.05)' }}
-        >
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FEBC2E]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
-          </div>
-          <div className="text-[10px] font-pixel text-white/70 tracking-wide">{meta.title}</div>
-          <div className="flex items-center gap-1">
-            <button
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={handleMinimize}
-              className="p-1 rounded hover:bg-white/10 text-white/70"
-              aria-label={`Minimize ${meta.title}`}
-            >
-              <Minus size={12} />
-            </button>
-            <button
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={handleToggleMaximize}
-              className="p-1 rounded hover:bg-white/10 text-white/70"
-              aria-label={`Maximize ${meta.title}`}
-            >
-              <Square size={10} />
-            </button>
-            <button
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={handleClose}
-              className="p-1 rounded hover:bg-white/10 text-white/70"
-              aria-label={`Close ${meta.title}`}
-            >
-              <X size={12} />
-            </button>
-          </div>
+        <div className="flex items-center gap-1.5" onPointerDown={(e) => e.stopPropagation()}>
+          <button
+            onClick={handleClose}
+            className="h-2.5 w-2.5 rounded-full bg-[#FF5F57] hover:brightness-110"
+            aria-label={`Close ${meta.title}`}
+            title="Close"
+          />
+          <button
+            onClick={handleMinimize}
+            className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E] hover:brightness-110"
+            aria-label={`Minimize ${meta.title}`}
+            title="Minimize"
+          />
+          <button
+            onClick={handleToggleMaximize}
+            className="h-2.5 w-2.5 rounded-full bg-[#28C840] hover:brightness-110"
+            aria-label={`Maximize ${meta.title}`}
+            title="Maximize"
+          />
         </div>
-
-        <div className="flex-1 overflow-hidden relative">
-          <div className="absolute inset-0 overflow-y-auto">
-            <Suspense fallback={<div className="p-4 font-pixel text-xs text-white/50 animate-pulse">LOADING...</div>}>
-              <AppComponent />
-            </Suspense>
-          </div>
+        <div className="flex-1 truncate text-center font-pixel text-[10px] tracking-wide text-white/70">
+          {meta.title}
         </div>
+        <div className="w-10" aria-hidden />
+      </div>
 
-        {!isMobile && (
-          <>
-            <div onPointerDown={startResize('e')} className="absolute top-9 bottom-0 right-0 w-2 cursor-col-resize" style={{ zIndex: 30 }} />
-            <div onPointerDown={startResize('s')} className="absolute top-9 bottom-0 right-2 w-2 cursor-row-resize" style={{ zIndex: 30 }} />
-            <div onPointerDown={startResize('se')} className="absolute bottom-0 right-0 w-3 h-3 cursor-nwse-resize" style={{ zIndex: 31 }} />
-          </>
-        )}
-      </m.div>
+      <div className="relative flex-1 overflow-hidden" style={{ height: 'calc(100% - 36px)' }}>
+        <div className="absolute inset-0 overflow-y-auto">
+          <Suspense fallback={<div className="p-4 font-pixel text-xs text-white/40">LOADING...</div>}>
+            <AppComponent />
+          </Suspense>
+        </div>
+      </div>
+
+      {!isMobile && !win.maximized && (
+        <>
+          <div
+            onPointerDown={startResize('e')}
+            className="absolute bottom-0 right-0 top-9 w-1.5 cursor-col-resize"
+            style={{ zIndex: 30 }}
+          />
+          <div
+            onPointerDown={startResize('s')}
+            className="absolute bottom-0 left-0 right-0 h-1.5 cursor-row-resize"
+            style={{ zIndex: 30 }}
+          />
+          <div
+            onPointerDown={startResize('se')}
+            className="absolute bottom-0 right-0 h-3 w-3 cursor-nwse-resize"
+            style={{ zIndex: 31 }}
+          />
+        </>
+      )}
     </div>
   );
 };

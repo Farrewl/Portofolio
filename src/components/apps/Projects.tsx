@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { portfolioData, Project } from '../../data/portfolio';
 import { ExternalLink, Github } from 'lucide-react';
-import { speakOpen } from '../../lib/humor';
 
 const Preview: React.FC<{ type: Project['previewType'] }> = ({ type }) => {
   const common = 'w-full h-24 rounded border border-white/10 bg-black/40 relative overflow-hidden';
@@ -55,6 +54,17 @@ const Preview: React.FC<{ type: Project['previewType'] }> = ({ type }) => {
 const Projects: React.FC = () => {
   const [active, setActive] = useState<Project | null>(null);
 
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopImmediatePropagation();
+      setActive(null);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [active]);
+
   return (
     <div className="flex flex-col h-full text-white/90 font-sans relative">
       <div className="p-3 bg-black/20 border-b border-white/10 flex items-center justify-between font-pixel text-[10px]">
@@ -66,7 +76,7 @@ const Projects: React.FC = () => {
         {portfolioData.projects.map((p) => (
           <button
             key={p.id}
-            onClick={() => { setActive(p); speakOpen('projects'); }}
+            onClick={() => setActive(p)}
             className="text-left group cursor-pointer bg-white/5 hover:bg-white/10 border border-white/10 hover:border-coral/50 rounded-lg p-3 transition-colors flex flex-col justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-coral"
           >
             <div>
@@ -91,8 +101,17 @@ const Projects: React.FC = () => {
       </div>
 
       {active && (
-        <div className="absolute inset-0 bg-black/70 backdrop-blur-sm p-4 flex items-center justify-center z-20" role="dialog" aria-label={`${active.title} detail`}>
-          <div className="bg-black/90 border border-coral/40 rounded-xl p-4 max-w-lg w-full space-y-3 font-sans text-xs relative">
+        <div
+          className="absolute inset-0 z-20 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          data-modal
+          role="dialog"
+          aria-label={`${active.title} detail`}
+          onClick={() => setActive(null)}
+        >
+          <div
+            className="relative w-full max-w-lg space-y-3 rounded-xl border border-coral/40 bg-black/90 p-4 font-sans text-xs"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               onClick={() => setActive(null)}
               className="absolute top-2 right-3 font-pixel text-coral text-sm hover:text-white"

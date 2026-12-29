@@ -16,6 +16,8 @@ export const detectLite = () => {
 
 export const useLiteMode = () => {
   const [lite, setLite] = useState(detectLite);
+  const performance = useSettingsStore((s) => s.performance);
+
   useEffect(() => {
     const update = () => setLite(detectLite());
     update();
@@ -26,6 +28,7 @@ export const useLiteMode = () => {
       mq.removeEventListener('change', update);
       window.removeEventListener('resize', update);
     };
-  }, []);
+  }, [performance]);
+
   return lite;
 };

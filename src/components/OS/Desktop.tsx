@@ -1,15 +1,13 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { useOSStore, AppId } from '../../store/osStore';
 import { useSettingsStore } from '../../store/settingsStore';
-import { APP_IDS, APPS } from '../../os/apps';
-import { useLiteMode } from '../../lib/useLiteMode';
+import { APP_IDS } from '../../os/apps';
 import { speakGreeting, speakJoke, speakOpen } from '../../lib/humor';
 import MenuBar from './MenuBar';
 import Dock from './Dock';
 import WindowFrame from './WindowFrame';
 import Wallpaper from './Wallpaper';
-import DesktopIcons from './DesktopIcons';
 import Mascot from '../mascot/Mascot';
 
 const Desktop: React.FC<{ location: string }> = ({ location }) => {
@@ -17,23 +15,13 @@ const Desktop: React.FC<{ location: string }> = ({ location }) => {
   const focusedId = useOSStore((s) => s.focusedId);
   const windows = useOSStore((s) => s.windows);
   const openApp = useOSStore((s) => s.openApp);
-  const focusApp = useOSStore((s) => s.focusApp);
   const settings = useSettingsStore();
-  const lite = useLiteMode();
-  const lastNav = useRef<string>('');
-
-  // Apply lite mode / theme to root element for CSS variables
-  useEffect(() => {
-    document.documentElement.classList.toggle('lite', lite);
-  }, [lite]);
 
   // Always open About when the desktop has no windows (fresh entry / reload).
   useEffect(() => {
     const timer = setTimeout(() => {
       const state = useOSStore.getState();
-      if (Object.keys(state.windows).length === 0) {
-        state.openApp('about');
-      }
+      if (Object.keys(state.windows).length === 0) state.openApp('about');
     }, 450);
     return () => clearTimeout(timer);
   }, []);
@@ -42,9 +30,7 @@ const Desktop: React.FC<{ location: string }> = ({ location }) => {
   useEffect(() => {
     speakGreeting();
     const onVis = () => {
-      if (!document.hidden) {
-        speakJoke('returnTab', { cooldown: 20000 });
-      }
+      if (!document.hidden) speakJoke('returnTab', { cooldown: 20000 });
     };
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
@@ -54,38 +40,35 @@ const Desktop: React.FC<{ location: string }> = ({ location }) => {
   useEffect(() => {
     const path = location.replace(/^\/|\/$/g, '');
     const app = APP_IDS.find((id) => id === path);
-    if (app) {
-      if (!windows[app]) {
-        openApp(app);
-        speakOpen(app);
-      } else if (windows[app].minimized) {
-        focusApp(app);
-      }
-    }
-    lastNav.current = location;
-  }, [location, windows]);
+    if (!app) return;
+    const existed = !!useOSStore.getState().windows[app];
+    openApp(app);
+    if (!existed) speakOpen(app);
+  }, [location, openApp]);
 
-  // If focused window closed, navigate to next focused or root
+  // Route points at a closed window → back to desktop root.
   useEffect(() => {
     const path = location.replace(/^\/|\/$/g, '');
     if (!path) return;
-    if (!windows[path]) navigate('/');
-  }, [focusedId, location, windows]);
+    if (!useOSStore.getState().windows[path]) navigate('/');
+  }, [focusedId, location, windows, navigate]);
 
-  // Global Esc to close focused window (only outside inputs)
+  // Global Esc closes the focused window (outside inputs).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       const el = document.activeElement;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || (el as HTMLElement).isContentEditable)) return;
-      if (focusedId) {
-        useOSStore.getState().closeApp(focusedId);
-        if (location.replace(/^\//, '') === focusedId) navigate('/');
-      }
+      // Let in-app modals handle Esc first.
+      if (document.querySelector('[data-modal]')) return;
+      const id = useOSStore.getState().focusedId;
+      if (!id) return;
+      useOSStore.getState().closeApp(id);
+      navigate('/');
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [focusedId]);
+  }, [navigate]);
 
   // Idle joke loop (frequency setting)
   useEffect(() => {
@@ -105,7 +88,7 @@ const Desktop: React.FC<{ location: string }> = ({ location }) => {
 
   // Konami code easter egg
   useEffect(() => {
-    const seq = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+    const seq = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
     let idx = 0;
     const onKey = (e: KeyboardEvent) => {
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -126,9 +109,7 @@ const Desktop: React.FC<{ location: string }> = ({ location }) => {
   return (
     <div className="fixed inset-0 overflow-hidden">
       <Wallpaper id={settings.wallpaper} />
-
       <MenuBar />
-      <DesktopIcons onOpen={(id) => navigate(`/${id}`)} />
       <WindowManager />
       <Dock />
       {settings.showMascot && <Mascot />}
@@ -144,9 +125,7 @@ const WindowManager: React.FC = () => {
         .filter((w) => !w.minimized)
         .sort((a, b) => a.z - b.z)
         .map((w) => (
-          <div key={w.id} className="pointer-events-none" style={{ position: 'absolute', inset: 0 }}>
-            <WindowFrame id={w.id as AppId} />
-          </div>
+          <WindowFrame key={w.id} id={w.id as AppId} />
         ))}
     </div>
   );

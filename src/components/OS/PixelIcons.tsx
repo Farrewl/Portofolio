@@ -27,7 +27,6 @@ export type IconName =
   | 'terminal'
   | 'settings'
   | 'trash'
-  | 'folder'
   | 'logo';
 
 export const AppIcon: React.FC<{ name: IconName; size?: number; className?: string }> = ({
@@ -138,15 +137,6 @@ export const AppIcon: React.FC<{ name: IconName; size?: number; className?: stri
           <R x={9} y={6} w={1} h={6} c={PAL.ink} />
         </svg>
       );
-    case 'folder':
-      return (
-        <svg {...common}>
-          <R x={0} y={0} w={16} h={16} c={PAL.outline} />
-          <R x={1} y={1} w={14} h={14} c={PAL.peach} />
-          <R x={2} y={3} w={6} h={2} c={PAL.coral2} />
-          <R x={2} y={5} w={12} h={9} c={PAL.coral} />
-        </svg>
-      );
     case 'logo':
     default:
       return (
@@ -160,17 +150,4 @@ export const AppIcon: React.FC<{ name: IconName; size?: number; className?: stri
         </svg>
       );
   }
-};
-
-export const iconLabel: Record<IconName, string> = {
-  about: 'About Me',
-  projects: 'Projects',
-  cv: 'CV',
-  skills: 'Skills',
-  contact: 'Contact',
-  terminal: 'Terminal',
-  settings: 'Settings',
-  trash: 'Trash',
-  folder: 'Folder',
-  logo: 'Portfolio OS',
 };

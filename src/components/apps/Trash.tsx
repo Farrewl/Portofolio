@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { speakJoke } from '../../lib/humor';
-import { Trash2, RotateCcw, FileText } from 'lucide-react';
+import { Trash2, FileText } from 'lucide-react';
 
 const FILES = [
   'bug_final_final_v2.js',
@@ -13,20 +13,27 @@ const FILES = [
 const Trash: React.FC = () => {
   const [files, setFiles] = useState(FILES);
   const [toast, setToast] = useState('');
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(''), 2500);
+  };
 
   const remove = (file: string) => {
     setFiles((f) => f.filter((x) => x !== file));
     speakJoke('trashAction', { cooldown: 2000 });
-    setToast(`"${file}" dihapus.`);
-    setTimeout(() => setToast(''), 2500);
+    showToast(`"${file}" dihapus.`);
   };
 
   const empty = () => {
     if (files.length === 0) return;
     setFiles([]);
     speakJoke('trashAction', { force: true });
-    setToast('Trash dikosongkan. Lega?');
-    setTimeout(() => setToast(''), 2500);
+    showToast('Trash dikosongkan. Lega?');
   };
 
   return (

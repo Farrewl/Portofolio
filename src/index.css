@@ -11,6 +11,20 @@
     --outline: #1e1f21;
     --gray: #444547;
     --white: #ffffff;
+    --accent: var(--coral);
+
+    --c-white: 255 255 255;
+    --c-black: 0 0 0;
+
+    --glass-bg: rgba(18, 18, 22, 0.78);
+    --glass-border: rgba(255, 255, 255, 0.12);
+  }
+
+  html.light {
+    --c-white: 24 24 27;
+    --c-black: 246 246 250;
+    --glass-bg: rgba(248, 248, 251, 0.8);
+    --glass-border: rgba(0, 0, 0, 0.1);
   }
 
   html,
@@ -27,36 +41,16 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  html.light {
-    --glass-bg: rgba(240, 240, 245, 0.72);
-    --glass-border: rgba(255, 255, 255, 0.65);
-    --text: #1c1c1e;
-    --text-dim: #6e6e73;
-  }
-  html:not(.light) {
-    --glass-bg: rgba(22, 22, 26, 0.72);
-    --glass-border: rgba(255, 255, 255, 0.22);
-    --text: #f5f5f7;
-    --text-dim: #9a9aa1;
-  }
-
-  body {
-    --glass-bg: rgba(22, 22, 26, 0.72);
-    --glass-border: rgba(255, 255, 255, 0.22);
-    --text: #f5f5f7;
-    --text-dim: #9a9aa1;
-  }
-
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(253, 121, 108, 0.5) transparent;
+    scrollbar-color: rgba(253, 121, 108, 0.4) transparent;
   }
   *::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
   *::-webkit-scrollbar-thumb {
-    background: rgba(253, 121, 108, 0.35);
+    background: rgba(253, 121, 108, 0.3);
     border-radius: 3px;
   }
   *::-webkit-scrollbar-track {
@@ -64,7 +58,7 @@
   }
 
   ::selection {
-    background: rgba(253, 121, 108, 0.85);
+    background: rgba(253, 121, 108, 0.8);
     color: #000;
   }
 }
@@ -74,121 +68,26 @@
     font-family: 'Silkscreen', 'Courier New', monospace;
     image-rendering: pixelated;
   }
-  .font-term {
-    font-family: 'VT323', monospace;
-    image-rendering: pixelated;
-    font-size: 28px;
-  }
-
-  .glass {
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(18px) saturate(160%);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
-    box-shadow:
-      0 18px 50px rgba(0, 0, 0, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  }
 
   html.lite .glass,
   html.lite [data-glass] {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    background: rgba(18, 18, 20, 0.9);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   }
 
   .window-shell {
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
-    backdrop-filter: blur(18px) saturate(160%);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
     border-radius: 12px;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
     overflow: hidden;
   }
   .window-shell.is-focused {
-    backdrop-filter: blur(22px) saturate(170%);
-    -webkit-backdrop-filter: blur(22px) saturate(170%);
     box-shadow:
-      0 28px 80px rgba(0, 0, 0, 0.6),
-      0 0 0 1px rgba(253, 121, 108, 0.25),
-      inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  }
-  .window-shell:not(.is-focused) {
-    background: rgba(22, 22, 25, 0.88);
-  }
-
-  .stepped {
-    clip-path: polygon(
-      0 0,
-      calc(100% - 6px) 0,
-      100% 6px,
-      100% 100%,
-      6px calc(100% - 6px),
-      0 calc(100% - 6px)
-    );
-  }
-
-  @keyframes windowIn {
-    from {
-      opacity: 0;
-      transform: scale(0.92);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-  @keyframes windowOut {
-    from {
-      opacity: 1;
-      transform: scale(1);
-    }
-    to {
-      opacity: 0;
-      transform: scale(0.92);
-    }
-  }
-  @keyframes windowMin {
-    from {
-      opacity: 1;
-      transform: scale(1);
-    }
-    to {
-      opacity: 0;
-      transform: scale(0.4) translateY(40vh);
-    }
-  }
-
-  .window-anim {
-    animation: windowIn 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
-    transform-origin: center;
-  }
-  .window-anim.minimizing {
-    animation: windowMin 0.18s ease forwards;
-  }
-  .window-anim.closing {
-    animation: windowOut 0.16s ease forwards;
-  }
-
-  @keyframes dockBounce {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    40% {
-      transform: translateY(-8px);
-    }
-    60% {
-      transform: translateY(-3px);
-    }
-  }
-}
-
-@layer utilities {
-  .animate-window-in {
-    animation: windowIn 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+      0 28px 80px rgba(0, 0, 0, 0.55),
+      0 0 0 1px rgba(253, 121, 108, 0.28);
   }
 }
 
@@ -198,9 +97,7 @@
   100% {
     transform: translate(-50%, 7px);
   }
-  45% {
-    transform: translate(-50%, -5px);
-  }
+  45%,
   55% {
     transform: translate(-50%, -5px);
   }
@@ -232,8 +129,8 @@
 
 .boot-grid {
   background-image:
-    linear-gradient(rgba(253, 121, 108, 0.18) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(253, 121, 108, 0.18) 1px, transparent 1px);
+    linear-gradient(rgba(253, 121, 108, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(253, 121, 108, 0.14) 1px, transparent 1px);
   background-size: 32px 32px;
   background-position: center;
   mask-image: radial-gradient(ellipse at center, black 20%, transparent 72%);
@@ -247,33 +144,37 @@
   }
 }
 
-/* ---- macOS-ish glass surfaces ---- */
+/* ---- Glass chrome ---- */
 .menubar-glass {
-  background: linear-gradient(180deg, rgba(30, 30, 34, 0.72), rgba(15, 15, 18, 0.58));
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(16px) saturate(170%);
-  -webkit-backdrop-filter: blur(16px) saturate(170%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 6px 24px rgba(0, 0, 0, 0.35);
+  background: linear-gradient(180deg, rgba(26, 26, 30, 0.78), rgba(14, 14, 17, 0.66));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
 }
 
 .dock-glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  box-shadow:
-    0 20px 55px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+  background: rgba(18, 18, 22, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+html.light .menubar-glass {
+  background: linear-gradient(180deg, rgba(250, 250, 252, 0.86), rgba(240, 240, 244, 0.76));
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+html.light .dock-glass {
+  background: rgba(250, 250, 252, 0.82);
+  border-color: rgba(0, 0, 0, 0.08);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
 }
 
 html.lite .menubar-glass,
 html.lite .dock-glass {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  background: rgba(18, 18, 20, 0.94);
 }
 
 /* ---- Mascot sprite sheet ---- */
@@ -328,8 +229,7 @@ html.lite .dock-glass {
   }
 }
 
-
-/* Accessibility: Focus rings */
+/* Accessibility: focus rings */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

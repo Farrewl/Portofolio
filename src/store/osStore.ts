@@ -16,33 +16,24 @@ export interface WindowState {
   minimized: boolean;
   maximized: boolean;
   openedAt: number;
+  cascade: number;
 }
 
 interface OSState {
-  isBooted: boolean;
-  isEntered: boolean;
   windows: Record<string, WindowState>;
   focusedId: AppId | null;
   cascade: number;
-  setBooted: (v: boolean) => void;
-  setEntered: (v: boolean) => void;
   openApp: (id: AppId) => void;
   closeApp: (id: AppId) => void;
   focusApp: (id: AppId) => void;
   minimizeApp: (id: AppId) => void;
-  restoreApp: (id: AppId) => void;
   toggleMaximize: (id: AppId) => void;
-  restart: () => void;
 }
 
 export const useOSStore = create<OSState>((set, get) => ({
-  isBooted: false,
-  isEntered: false,
   windows: {},
   focusedId: null,
   cascade: 0,
-  setBooted: (v) => set({ isBooted: v }),
-  setEntered: (v) => set({ isEntered: v }),
   openApp: (id) => {
     const state = get();
     const existing = state.windows[id];
@@ -66,6 +57,7 @@ export const useOSStore = create<OSState>((set, get) => ({
           minimized: false,
           maximized: false,
           openedAt: Date.now(),
+          cascade: state.cascade,
         },
       },
       focusedId: id,
@@ -106,9 +98,6 @@ export const useOSStore = create<OSState>((set, get) => ({
       .sort((a, b) => b.z - a.z);
     set({ windows: next, focusedId: ordered[0]?.id ?? null });
   },
-  restoreApp: (id) => {
-    get().focusApp(id);
-  },
   toggleMaximize: (id) => {
     const state = get();
     const win = state.windows[id];
@@ -121,12 +110,4 @@ export const useOSStore = create<OSState>((set, get) => ({
       focusedId: id,
     });
   },
-  restart: () =>
-    set({
-      isBooted: false,
-      isEntered: false,
-      windows: {},
-      focusedId: null,
-      cascade: 0,
-    }),
 }));

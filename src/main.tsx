@@ -6,7 +6,6 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/700.css';
 import '@fontsource/silkscreen/400.css';
 import '@fontsource/silkscreen/700.css';
-import '@fontsource/vt323/400.css';
 import './index.css';
 import BootScreen from './components/OS/BootScreen';
 import LoginScreen from './components/OS/LoginScreen';
@@ -16,11 +15,23 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { LazyMotion, domAnimation } from 'framer-motion';
 import { APP_IDS } from './os/apps';
 import { useOSStore } from './store/osStore';
+import { useSettingsStore } from './store/settingsStore';
+import { useLiteMode } from './lib/useLiteMode';
 
 export default function App() {
   const [location] = useHashLocation();
   const [booted, setBooted] = useState(false);
   const [entered, setEntered] = useState(false);
+  const theme = useSettingsStore((s) => s.theme);
+  const lite = useLiteMode();
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('light', theme === 'light');
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('lite', lite);
+  }, [lite]);
 
   // Resolve boot/login state from sessionStorage + deep links.
   useEffect(() => {

@@ -220,7 +220,7 @@ const Bubble: React.FC<{ text: string; flip: 'left' | 'right' | 'center' }> = ({
 
   return (
     <div
-      className={`absolute bottom-full mb-3 max-w-[min(240px,70vw)] px-3 py-2 text-[10px] leading-snug font-pixel text-white ${side}`}
+      className={`absolute bottom-full mb-3 max-w-[min(240px,70vw)] px-3 py-2 text-[10px] leading-snug font-pixel text-[#f5f5f7] ${side}`}
       style={{
         background: 'rgba(20,19,23,0.92)',
         border: '2px solid #FD796C',
@@ -254,6 +254,7 @@ const Mascot: React.FC = () => {
   const expression = useMascotStore((s) => s.expression);
   const setExpression = useMascotStore((s) => s.setExpression);
   const hiddenSetting = useSettingsStore((s) => s.showMascot);
+  const setStoreHidden = useMascotStore((s) => s.setHidden);
   const lite = useLiteMode();
   const isMobile = useMediaQuery('(max-width: 640px)');
   const size = isMobile ? 34 : 46;
@@ -458,6 +459,9 @@ const Mascot: React.FC = () => {
     return () => clearInterval(t);
   }, [setExpression, setS]);
 
+  /* release click-burst timer on unmount */
+  useEffect(() => () => { if (clicks.current.timer) window.clearTimeout(clicks.current.timer); }, []);
+
   /* wake on any interaction */
   const wake = () => {
     lastInteraction.current = Date.now();
@@ -564,8 +568,10 @@ const Mascot: React.FC = () => {
     cancelRaf();
     setS('hidden');
     setExpression('angry');
+    setStoreHidden(true);
     setTimeout(() => {
       hiddenLocal.current = false;
+      setStoreHidden(false);
       setS('dizzy');
       setExpression('dizzy');
       forceRender((n) => n + 1);
@@ -581,7 +587,7 @@ const Mascot: React.FC = () => {
 
   /* bubble should not be flipped with sprite; sprite transform is separate */
 
-  if (!hiddenSetting) return null;
+  if (!hiddenSetting || isMobile) return null;
 
   const flipForBubble = bubbleSide;
 
@@ -604,6 +610,7 @@ const Mascot: React.FC = () => {
         style={{
           width: size,
           height: size,
+          pointerEvents: state === 'hidden' ? 'none' : 'auto',
           opacity: state === 'hidden' ? 0 : 1,
           transform: state === 'hidden' ? 'scale(0.4)' : 'scale(1)',
           transition: 'opacity .2s, transform .2s',

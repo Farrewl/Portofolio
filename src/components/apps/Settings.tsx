@@ -1,9 +1,7 @@
 import React from 'react';
 import { useSettingsStore, WallpaperId, JokeFrequency } from '../../store/settingsStore';
-import { useOSStore } from '../../store/osStore';
 import { speakJoke } from '../../lib/humor';
-import Wallpaper from '../OS/Wallpaper';
-import { useLocation } from 'wouter';
+import { WALLPAPER_PREVIEW } from '../OS/Wallpaper';
 import { RotateCw, ExternalLink } from 'lucide-react';
 
 const WALLPAPERS: { id: WallpaperId; name: string }[] = [
@@ -22,8 +20,6 @@ const FREQ: { id: JokeFrequency; name: string }[] = [
 
 const Settings: React.FC = () => {
   const settings = useSettingsStore();
-  const restart = useOSStore((s) => s.restart);
-  const [, navigate] = useLocation();
 
   const changeWallpaper = (w: WallpaperId) => {
     settings.setWallpaper(w);
@@ -37,26 +33,32 @@ const Settings: React.FC = () => {
   const handleRestart = () => {
     sessionStorage.removeItem('portfolio-booted');
     sessionStorage.removeItem('portfolio-entered');
-    restart();
-    navigate('/');
+    window.location.hash = '#/';
+    window.location.reload();
   };
 
+  const panel = 'rounded-lg border border-white/10 bg-white/5 p-3';
+  const chip = (active: boolean) =>
+    `flex-1 rounded py-1.5 font-pixel text-[10px] transition-colors ${
+      active ? 'bg-coral text-white' : 'bg-white/5 text-white/60 hover:bg-white/10'
+    }`;
+
   return (
-    <div className="h-full overflow-y-auto p-4 sm:p-6 text-white/90 font-sans space-y-5">
+    <div className="h-full space-y-5 overflow-y-auto p-4 font-sans text-white/90 sm:p-6">
       <section>
-        <h3 className="font-pixel text-coral text-xs mb-2">WALLPAPER</h3>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <h3 className="mb-2 font-pixel text-xs text-coral">WALLPAPER</h3>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {WALLPAPERS.map((w) => (
             <button
               key={w.id}
               onClick={() => changeWallpaper(w.id)}
-              className={`relative aspect-video rounded-lg overflow-hidden border-2 transition-all ${
-                settings.wallpaper === w.id ? 'border-coral scale-[1.02]' : 'border-white/10 hover:border-white/30'
+              className={`relative aspect-video overflow-hidden rounded-lg border-2 transition-colors ${
+                settings.wallpaper === w.id ? 'border-coral' : 'border-white/10 hover:border-white/30'
               }`}
               aria-label={`Wallpaper ${w.name}`}
             >
-              <Wallpaper id={w.id} />
-              <span className="absolute bottom-0 inset-x-0 bg-black/60 text-[9px] font-pixel py-1 text-center">
+              <span className="absolute inset-0" style={{ background: WALLPAPER_PREVIEW[w.id] }} />
+              <span className="absolute inset-x-0 bottom-0 bg-black/60 py-1 text-center font-pixel text-[9px]">
                 {w.name}
               </span>
             </button>
@@ -64,40 +66,28 @@ const Settings: React.FC = () => {
         </div>
       </section>
 
-      <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="p-3 bg-white/5 border border-white/10 rounded-lg">
-          <div className="font-pixel text-coral text-xs mb-2">TEMA</div>
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className={panel}>
+          <div className="mb-2 font-pixel text-xs text-coral">TEMA</div>
           <div className="flex gap-2">
             {(['dark', 'light'] as const).map((t) => (
-              <button
-                key={t}
-                onClick={() => changeTheme(t)}
-                className={`flex-1 py-1.5 rounded font-pixel text-[10px] ${
-                  settings.theme === t ? 'bg-coral text-white' : 'bg-black/30 hover:bg-white/10'
-                }`}
-              >
-                {t === 'dark' ? '☾ GELAP' : '☀ TERANG'}
+              <button key={t} onClick={() => changeTheme(t)} className={chip(settings.theme === t)}>
+                {t === 'dark' ? 'GELAP' : 'TERANG'}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="p-3 bg-white/5 border border-white/10 rounded-lg">
-          <div className="font-pixel text-coral text-xs mb-2">PERFORMA</div>
+        <div className={panel}>
+          <div className="mb-2 font-pixel text-xs text-coral">PERFORMA</div>
           <div className="flex gap-1">
             {(['auto', 'high', 'lite'] as const).map((p) => (
-              <button
-                key={p}
-                onClick={() => settings.setPerformance(p)}
-                className={`flex-1 py-1.5 rounded font-pixel text-[9px] uppercase ${
-                  settings.performance === p ? 'bg-coral text-white' : 'bg-black/30 hover:bg-white/10'
-                }`}
-              >
-                {p === 'auto' ? 'AUTO' : p === 'high' ? 'HIGH' : 'LITE'}
+              <button key={p} onClick={() => settings.setPerformance(p)} className={chip(settings.performance === p)}>
+                {p.toUpperCase()}
               </button>
             ))}
           </div>
-          <p className="text-[10px] text-white/40 mt-1">Lite: blur & animasi dikurangi.</p>
+          <p className="mt-1 text-[10px] text-white/40">Lite: blur & animasi dikurangi.</p>
         </div>
       </section>
 
@@ -106,48 +96,45 @@ const Settings: React.FC = () => {
           { key: 'sound' as const, label: 'Suara / SFX', desc: 'Default mati. Tidak ada autoplay.' },
           { key: 'showMascot' as const, label: 'Tampilkan Maskot', desc: 'Robot kecil di atas dock.' },
         ].map((row) => (
-          <label key={row.key} className="flex items-center justify-between p-3 bg-white/5 border border-white/10 rounded-lg cursor-pointer">
+          <label
+            key={row.key}
+            className="flex cursor-pointer items-center justify-between rounded-lg border border-white/10 bg-white/5 p-3"
+          >
             <span>
-              <span className="font-pixel text-xs block">{row.label}</span>
+              <span className="block font-pixel text-xs">{row.label}</span>
               <span className="text-[10px] text-white/40">{row.desc}</span>
             </span>
             <input
               type="checkbox"
               checked={settings[row.key]}
               onChange={(e) => settings[row.key === 'sound' ? 'setSound' : 'setShowMascot'](e.target.checked)}
-              className="w-4 h-4 accent-[#FD796C]"
+              className="h-4 w-4 accent-[#FD796C]"
             />
           </label>
         ))}
       </section>
 
-      <section className="p-3 bg-white/5 border border-white/10 rounded-lg">
-        <div className="font-pixel text-coral text-xs mb-2">FREKUENSI CANDAAN</div>
+      <section className={panel}>
+        <div className="mb-2 font-pixel text-xs text-coral">FREKUENSI CANDAAN</div>
         <div className="flex gap-1">
           {FREQ.map((f) => (
-            <button
-              key={f.id}
-              onClick={() => settings.setJokeFrequency(f.id)}
-              className={`flex-1 py-1.5 rounded font-pixel text-[9px] ${
-                settings.jokeFrequency === f.id ? 'bg-coral text-white' : 'bg-black/30 hover:bg-white/10'
-              }`}
-            >
+            <button key={f.id} onClick={() => settings.setJokeFrequency(f.id)} className={chip(settings.jokeFrequency === f.id)}>
               {f.name}
             </button>
           ))}
         </div>
       </section>
 
-      <section className="flex flex-wrap gap-2 pt-2 border-t border-white/10">
+      <section className="flex flex-wrap gap-2 border-t border-white/10 pt-4">
         <button
           onClick={handleRestart}
-          className="flex items-center gap-1 px-3 py-2 bg-white/10 hover:bg-white/20 rounded font-pixel text-[10px]"
+          className="flex items-center gap-1 rounded bg-white/5 px-3 py-2 font-pixel text-[10px] hover:bg-white/10"
         >
           <RotateCw size={12} /> RESTART OS
         </button>
         <a
           href="#/simple"
-          className="flex items-center gap-1 px-3 py-2 bg-white/10 hover:bg-white/20 rounded font-pixel text-[10px]"
+          className="flex items-center gap-1 rounded bg-white/5 px-3 py-2 font-pixel text-[10px] hover:bg-white/10"
         >
           <ExternalLink size={12} /> SIMPLE VIEW
         </a>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { prefetchApps } from '../../os/apps';
 
 const logs = [
   "[ OK ] Initializing core...",
@@ -80,6 +81,7 @@ const BootScreen: React.FC<{ setBooted: (v: boolean) => void }> = ({ setBooted }
   }, [setBooted]);
 
   useEffect(() => {
+    prefetchApps();
     let logIdx = 0;
     const logInterval = setInterval(() => {
       if (logIdx < logs.length) {
@@ -129,7 +131,7 @@ const BootScreen: React.FC<{ setBooted: (v: boolean) => void }> = ({ setBooted }
 
         {/* terminal log */}
         <div
-          className="mb-5 h-40 overflow-hidden border border-white/10 px-3 py-2 font-mono text-[10px] leading-relaxed text-[#7BD88F] sm:text-xs"
+          className="mb-5 h-40 overflow-hidden border border-white/10 px-3 py-2 font-mono text-[10px] leading-relaxed text-white/60 sm:text-xs"
           style={{ background: 'rgba(253,121,108,0.035)' }}
           aria-live="polite"
         >
@@ -142,7 +144,7 @@ const BootScreen: React.FC<{ setBooted: (v: boolean) => void }> = ({ setBooted }
         </div>
 
         {/* pixel progress bar */}
-        <div className="h-4 w-full border-2 border-white/15 p-0.5" style={{ background: '#141317' }}>
+        <div className="h-4 w-full border-2 border-white/15 p-0.5" style={{ background: 'rgb(var(--c-white) / 0.08)' }}>
           <div
             className="h-full transition-[width] duration-300"
             style={{

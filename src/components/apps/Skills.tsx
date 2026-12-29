@@ -1,60 +1,56 @@
 import React from 'react';
 import { portfolioData } from '../../data/portfolio';
 
-const colors: Record<string, string> = {
-  web: 'bg-coral',
-  ml: 'bg-blue-400',
-  embedded: 'bg-purple-400',
-  sec: 'bg-green-400',
+const FIELD_LABEL: Record<string, string> = {
+  web: 'Web',
+  ml: 'ML',
+  embedded: 'Embedded',
+  sec: 'Security',
 };
 
 const Skills: React.FC = () => {
-  const avg = Math.round(
-    portfolioData.skillLevels.reduce((a, b) => a + b.level, 0) / portfolioData.skillLevels.length,
-  );
+  const levels = portfolioData.skillLevels;
+  const avg = levels.length ? Math.round(levels.reduce((a, b) => a + b.level, 0) / levels.length) : 0;
 
   return (
-    <div className="flex flex-col h-full text-white/90 font-sans p-4 space-y-4 overflow-y-auto">
-      <div className="p-3 bg-black/30 border border-white/10 rounded-lg flex items-center justify-between">
-        <div>
-          <div className="font-pixel text-coral text-xs">ACTIVITY MONITOR — SKILLS</div>
-          <div className="text-[10px] text-white/50">CPU LOAD: {avg}% · MEMORY: 1.4 GB / 8 GB</div>
-        </div>
-        <div className="w-3 h-3 rounded-full bg-green-500 animate-pulse" aria-hidden />
+    <div className="flex h-full flex-col space-y-4 overflow-y-auto p-4 font-sans text-white/90">
+      <div className="flex items-baseline justify-between border-b border-white/10 pb-3">
+        <span className="font-pixel text-xs text-coral">KEMAMPUAN TEKNIS</span>
+        <span className="font-pixel text-[10px] text-white/40">RATA-RATA {avg}%</span>
       </div>
 
       <div className="space-y-3">
-        {portfolioData.skillLevels.map((sk) => (
-          <div key={sk.name} className="p-3 bg-white/5 border border-white/10 rounded-lg space-y-1.5">
-            <div className="flex justify-between font-pixel text-xs">
-              <span>{sk.name}</span>
+        {levels.map((sk) => (
+          <div key={sk.name} className="space-y-1.5">
+            <div className="flex justify-between font-pixel text-[10px]">
+              <span>
+                {sk.name}
+                <span className="ml-2 text-white/30">{FIELD_LABEL[sk.field]}</span>
+              </span>
               <span className="text-coral">{sk.level}%</span>
             </div>
-            <div className="w-full h-2.5 bg-black/40 rounded overflow-hidden p-0.5">
-              <div
-                className={`h-full rounded-sm transition-[width] duration-500 ${colors[sk.field]}`}
-                style={{ width: `${sk.level}%` }}
-              />
+            <div className="h-1.5 w-full overflow-hidden rounded bg-white/10">
+              <div className="h-full rounded bg-coral" style={{ width: `${sk.level}%` }} />
             </div>
           </div>
         ))}
       </div>
 
-      <div className="pt-2 border-t border-white/10">
-        <div className="font-pixel text-xs text-coral mb-2">TEKNOLOGI</div>
-        <div className="flex flex-wrap gap-1.5 mb-3">
+      <div className="border-t border-white/10 pt-4">
+        <div className="mb-2 font-pixel text-[10px] text-coral">TEKNOLOGI</div>
+        <div className="mb-4 flex flex-wrap gap-1.5">
           {portfolioData.skills.tech.map((t) => (
-            <span key={t} className="px-2 py-1 bg-black/40 border border-white/10 rounded text-[10px] text-white/70">
+            <span key={t} className="rounded border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-white/70">
               {t}
             </span>
           ))}
         </div>
-        <div className="font-pixel text-xs text-coral mb-2">BIDANG MINAT UTAMA</div>
+        <div className="mb-2 font-pixel text-[10px] text-coral">BIDANG MINAT</div>
         <div className="flex flex-wrap gap-2">
           {portfolioData.skills.interest.map((item) => (
             <span
               key={item.id}
-              className="px-3 py-1 bg-white/10 border border-white/10 rounded-full font-pixel text-[10px] text-peach"
+              className="rounded-full border border-white/10 bg-white/5 px-3 py-1 font-pixel text-[10px] text-white/70"
             >
               {item.id}
             </span>
